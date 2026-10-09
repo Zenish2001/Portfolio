@@ -1,0 +1,116 @@
+---
+import { siteConfig } from "../config";
+const hasProjects = siteConfig.projects && siteConfig.projects.length > 0;
+---
+
+{
+  hasProjects && (
+    <section id="projects" class="px-8 sm:px-12 md:px-16 lg:px-24 py-10 sm:py-12 md:py-14 lg:py-16">
+      <div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-start">
+          <div class="lg:col-span-4">
+            <h2 class="text-3xl sm:text-4xl md:text-5xl xl:text-7xl font-bold text-gray-900">
+              Projects
+            </h2>
+            <div
+              class="w-[75px] h-[5px] mt-2 rounded-full"
+              style={`background-color: ${siteConfig.accentColor}`}
+            />
+          </div>
+
+          <div class="lg:col-span-8">
+            <div class="space-y-8">
+              {siteConfig.projects.map((project, index) => (
+                <div class="relative overflow-hidden bg-gray-50 rounded-xl sm:rounded-2xl border border-gray-200 transition-all duration-300 hover:bg-white hover:shadow-xl hover:border-gray-300">
+                  {project.image && (
+                    <a href={project.link || project.code} target="_blank" rel="noopener noreferrer" class="block border-b border-gray-200 bg-gray-900">
+                      <img
+                        src={project.image}
+                        alt={`Screenshot of ${project.name}`}
+                        loading="lazy"
+                        class="w-full h-48 sm:h-64 object-cover object-top transition-transform duration-500 hover:scale-[1.02]"
+                      />
+                    </a>
+                  )}
+                  <div class="space-y-4 p-4 sm:p-6 md:p-8">
+                    <div>
+                      <span
+                        class="text-sm font-mono"
+                        style={{ color: siteConfig.accentColor }}
+                      >
+                        0{index + 1}
+                      </span>
+                      <h3 class="text-xl sm:text-2xl font-bold text-gray-900 mt-1">
+                        {project.name}
+                      </h3>
+                    </div>
+
+                    <p class="text-base sm:text-lg text-gray-600 leading-relaxed">
+                      {project.description}
+                    </p>
+
+                    {project.highlights && project.highlights.length > 0 && (
+                      <ul class="space-y-2">
+                        {project.highlights.map((item) => (
+                          <li class="flex items-start gap-3 text-sm sm:text-base text-gray-700">
+                            <span
+                              class="mt-2 w-1.5 h-1.5 rounded-full flex-shrink-0"
+                              style={`background-color: ${siteConfig.accentColor}`}
+                            />
+                            <span>{item}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+
+                    {project.skills && project.skills.length > 0 && (
+                      <div class="flex flex-wrap gap-1.5 sm:gap-2 pt-2">
+                        {project.skills.map((skill) => (
+                          <span class="px-2.5 py-1 bg-white border border-gray-200 text-gray-700 rounded-md text-xs sm:text-sm font-medium">
+                            {skill}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+
+                    {(project.link || project.code) && (
+                      <div class="flex flex-wrap gap-3 pt-2">
+                        {project.link && (
+                          <a
+                            href={project.link}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold text-white transition-opacity duration-300 hover:opacity-90"
+                            style={`background-color: ${siteConfig.accentColor}`}
+                          >
+                            Live demo
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 17L17 7M17 7H7M17 7V17" />
+                            </svg>
+                          </a>
+                        )}
+                        {project.code && (
+                          <a
+                            href={project.code}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold text-gray-900 bg-white border border-gray-300 transition-colors duration-300 hover:border-gray-900"
+                          >
+                            Code
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 17L17 7M17 7H7M17 7V17" />
+                            </svg>
+                          </a>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
