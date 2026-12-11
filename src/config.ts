@@ -52,7 +52,7 @@ export const siteConfig = {
       highlights: [
         "30 decisions hashed (keccak256), signed (ECDSA) and stored on Sepolia; the dashboard re-verifies all 30 in your browser",
         "Registered as an ERC-8004 agent, with a Validation Registry I wrote because the official deployments have none",
-        "33 tests in CI, including Foundry fuzz tests against forked Sepolia",
+        "37 tests in CI, including Foundry fuzz tests against forked Sepolia and a check that the browser and Python hash decisions identically",
       ],
       image: "/projects/chainproof.png",
       link: "https://chainproof.zenishborad.me",
@@ -92,8 +92,8 @@ export const siteConfig = {
         "Ask questions about real Bitcoin blocks in plain English and get the answer as SQL and data.",
       highlights: [
         "Blocks synced from my own Bitcoin Core node into a normalized SQLite database",
-        "Gemini writes the SQL: 9 of 12 correct on my benchmark, run read-only with time and row limits",
-        "Includes a block and transaction explorer",
+        "Gemini writes the SQL and repairs it when it fails: 9 of 12 correct on my benchmark, with follow-up questions",
+        "Read-only by design (SQLite authorizer, time and row limits, rate limiting); block explorer and 28 tests in CI",
       ],
       image: "/projects/bitcoin.png",
       link: "https://btc.zenishborad.me",
