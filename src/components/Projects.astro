@@ -35,6 +35,16 @@ const pad = (n: number) => String(n).padStart(2, "0");
       Press <b>Try tampering</b> to change one number and watch the chain break.
     </p>
 
+    <nav class="pindex" aria-label="Jump to a project">
+      <ol>
+        {chain.map(({ project: p }, i) => (
+          <li data-for={p.slug}>
+            <a href={`#block-${p.slug}`}><span class="pn mono">{pad(i + 1)}</span>{p.name}</a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+
     <ol class="chain" data-genesis={GENESIS}>
       {chain.map(({ project: p, prev, hash }, i) => {
         let n = 0;
@@ -136,8 +146,41 @@ const pad = (n: number) => String(n).padStart(2, "0");
   .explain a { color: var(--ink-2); text-underline-offset: 3px; }
   .explain b { color: var(--ink-2); font-weight: 600; }
 
-  .chain { list-style: none; margin: 40px 0 0; padding: 0; }
-  .block { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 0 20px; }
+  /* Sticky project index: shows which block you are reading */
+  .pindex {
+    position: sticky; top: 64px; z-index: 30;
+    margin: 28px calc(-1 * var(--pad)) 0; padding: 10px var(--pad);
+    background: color-mix(in srgb, var(--paper) 95%, transparent);
+    backdrop-filter: saturate(1.4) blur(10px);
+    -webkit-backdrop-filter: saturate(1.4) blur(10px);
+    border-bottom: 1px solid var(--rule);
+  }
+  .pindex ol {
+    list-style: none; margin: 0; padding: 0;
+    display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none;
+  }
+  .pindex.overflow ol {
+    mask-image: linear-gradient(to right, transparent, #000 20px, #000 calc(100% - 20px), transparent);
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 20px, #000 calc(100% - 20px), transparent);
+  }
+  .pindex ol::-webkit-scrollbar { display: none; }
+  .pindex li[hidden] { display: none; }
+  .pindex a {
+    display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px;
+    border-radius: 999px; border: 1px solid transparent;
+    font-size: 13.5px; font-weight: 500; color: var(--ink-2); text-decoration: none; white-space: nowrap;
+    transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+  }
+  .pindex a:hover { color: var(--ink); border-color: var(--rule-strong); }
+  .pn { font-size: 11px; color: var(--ink-3); }
+  .pindex li.current a { color: var(--accent); background: var(--accent-soft); font-weight: 600; }
+  .pindex li.current .pn { color: var(--accent); }
+  .pindex li.bad a { color: var(--bad); }
+  .pindex li.bad .pn { color: var(--bad); }
+  .pindex li.bad.current a { background: var(--bad-bg); }
+
+  .chain { list-style: none; margin: 32px 0 0; padding: 0; }
+  .block { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 0 20px; scroll-margin-top: 136px; }
   .block[hidden] { display: none; }
   .rail { position: relative; display: flex; justify-content: center; }
   .rail::before {
@@ -154,7 +197,13 @@ const pad = (n: number) => String(n).padStart(2, "0");
     transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
   }
   .block.ok .node { background: var(--ink); color: var(--paper); }
-  .block.bad .node { background: var(--bad); border-color: var(--bad); color: var(--paper); }
+  .block.passed .rail::before { border-left-style: solid; border-left-color: var(--accent); }
+  .block.current .node {
+    background: var(--accent); border-color: var(--accent); color: var(--accent-ink);
+    box-shadow: 0 0 0 6px var(--accent-soft); transform: scale(1.08);
+  }
+  .node { transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease; }
+  .block.bad .node { background: var(--bad); border-color: var(--bad); color: var(--paper); box-shadow: none; }
   .block.bad .rail::before { border-left-color: var(--bad); }
 
   .card {
@@ -166,7 +215,10 @@ const pad = (n: number) => String(n).padStart(2, "0");
     transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
   }
   .card:hover { border-color: var(--ink); box-shadow: 6px 6px 0 var(--ink); transform: translate(-2px, -2px); }
+  .block.current .card { border-color: var(--accent); box-shadow: 6px 6px 0 var(--accent); }
+  .block.current .hashbar { background: var(--accent-soft); }
   .block.bad .card { border-color: var(--bad); box-shadow: 6px 6px 0 var(--bad); }
+  .block.bad .hashbar { background: var(--bad-bg); }
 
   .hashbar {
     display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px;
@@ -186,7 +238,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
   .body { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
   .text { padding: clamp(20px, 3vw, 32px); }
   .meta { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 11.5px; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.06em; }
-  h3 { margin-top: 10px; font-size: clamp(32px, 4vw, 46px); line-height: 1; letter-spacing: -0.02em; }
+  h3 { margin-top: 10px; font-size: clamp(26px, 3vw, 36px); line-height: 1.05; letter-spacing: -0.04em; }
   .desc { margin-top: 12px; font-size: 15.5px; line-height: 1.6; color: var(--ink-2); }
 
   .metrics {
@@ -220,6 +272,9 @@ const pad = (n: number) => String(n).padStart(2, "0");
   }
   @media (max-width: 560px) {
     .status { width: 100%; font-size: 11.5px; }
+    .pindex { top: 64px; padding-top: 8px; padding-bottom: 8px; }
+    .pindex a { height: 30px; font-size: 12.5px; padding: 0 10px; }
+    .block { scroll-margin-top: 124px; }
     .block { grid-template-columns: 30px minmax(0, 1fr); gap: 0 10px; }
     .node { width: 28px; height: 28px; font-size: 10.5px; }
     .metrics { grid-template-columns: 1fr 1fr 1fr; }
@@ -234,6 +289,9 @@ const pad = (n: number) => String(n).padStart(2, "0");
   const msg = status.querySelector(".msg")!;
   const genesis = document.querySelector<HTMLElement>(".chain")!.dataset.genesis!;
   const enc = new TextEncoder();
+
+  const indexItems = [...document.querySelectorAll<HTMLLIElement>(".pindex li")];
+  const indexItem = (b: HTMLElement) => indexItems.find((li) => `block-${li.dataset.for}` === b.id);
 
   async function sha256(s: string) {
     const buf = await crypto.subtle.digest("SHA-256", enc.encode(s));
@@ -263,6 +321,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
       b.classList.toggle("ok", ok);
       b.classList.toggle("bad", !ok);
       b.querySelector("[data-seal-text]")!.textContent = ok ? "✓ verified" : !contentOk ? "✗ content changed" : "✗ broken link";
+      indexItem(b)?.classList.toggle("bad", !ok);
       if (ok) good++;
       prevRecomputed = recomputed;
     }
@@ -302,11 +361,44 @@ const pad = (n: number) => String(n).padStart(2, "0");
     blocks.forEach((b) => {
       const show = f === "all" || b.dataset.tags!.split(" ").includes(f);
       b.hidden = !show;
+      indexItem(b)!.hidden = !show;
       if (show) { shown++; b.classList.add("in"); }
     });
     empty.hidden = shown > 0;
   }
   filterBtns.forEach((b) => b.addEventListener("click", () => setFilter(b.dataset.filter!)));
+
+  // Highlight the block being read, in the cards and in the sticky index
+  const indexList = document.querySelector<HTMLOListElement>(".pindex ol")!;
+  function setCurrent(cur: HTMLElement | null) {
+    let before = !!cur;
+    blocks.forEach((b) => {
+      const on = b === cur;
+      if (on) before = false;
+      b.classList.toggle("current", on);
+      b.classList.toggle("passed", before && !b.hidden);
+      const li = indexItem(b)!;
+      li.classList.toggle("current", on);
+      const a = li.querySelector("a")!;
+      if (on) a.setAttribute("aria-current", "location"); else a.removeAttribute("aria-current");
+      if (on && indexList.scrollWidth > indexList.clientWidth) {
+        // Instant on purpose: a smooth scroll here would cancel the page's own smooth scroll in Chrome
+        indexList.scrollLeft = li.offsetLeft - (indexList.clientWidth - li.offsetWidth) / 2;
+      }
+    });
+  }
+  const pindex = document.querySelector<HTMLElement>(".pindex")!;
+  const checkOverflow = () => pindex.classList.toggle("overflow", indexList.scrollWidth > indexList.clientWidth + 1);
+  checkOverflow();
+  addEventListener("resize", checkOverflow, { passive: true });
+  document.fonts?.ready.then(checkOverflow);
+  const seen = new Set<Element>();
+  const spy = new IntersectionObserver((entries) => {
+    entries.forEach((e) => (e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)));
+    const cur = blocks.find((b) => seen.has(b) && !b.hidden) || null;
+    setCurrent(cur);
+  }, { rootMargin: "-35% 0px -55% 0px" });
+  blocks.forEach((b) => spy.observe(b));
 
   verify();
 </script>

@@ -124,6 +124,29 @@ export const siteConfig = {
       skills: ["Solidity", "Foundry", "Python", "Web3.py", "ethers.js"],
     },
     {
+      slug: "bitcoin",
+      name: "Bitcoin Text-to-SQL",
+      period: "May 2026",
+      description:
+        "Ask questions about real Bitcoin blocks in plain English and get the answer as SQL and data.",
+      highlights: [
+        "Blocks synced from my own Bitcoin Core node into a normalized SQLite database",
+        "Gemini writes the SQL, repairs it when it fails and handles follow-up questions",
+        "Read-only by design: SQLite authorizer, time and row limits, rate limiting",
+      ],
+      metrics: [
+        { value: "147,000+", label: "transactions" },
+        { value: "9 of 12", label: "benchmark answers right" },
+        { value: "28", label: "tests in CI" },
+      ],
+      tags: ["blockchain", "ml", "live"],
+      image: "/projects/bitcoin.jpg",
+      link: "https://btc.zenishborad.me",
+      code: `${gh}/DeFi-Blockchain-Analytics/tree/main/bitcoin-text-to-sql`,
+      ci: ci("DeFi-Blockchain-Analytics", "bitcoin-text-to-sql.yml"),
+      skills: ["Python", "Bitcoin Core RPC", "SQLite", "Gemini API", "Flask"],
+    },
+    {
       slug: "creditlens",
       name: "CreditLens",
       period: "Dec 2026",
@@ -167,29 +190,6 @@ export const siteConfig = {
       code: `${gh}/ChainProof/tree/main/trading-bot`,
       ci: ci("ChainProof"),
       skills: ["Python", "pandas", "Flask", "SQLite", "Docker", "AWS EC2"],
-    },
-    {
-      slug: "bitcoin",
-      name: "Bitcoin Text-to-SQL",
-      period: "May 2026",
-      description:
-        "Ask questions about real Bitcoin blocks in plain English and get the answer as SQL and data.",
-      highlights: [
-        "Blocks synced from my own Bitcoin Core node into a normalized SQLite database",
-        "Gemini writes the SQL, repairs it when it fails and handles follow-up questions",
-        "Read-only by design: SQLite authorizer, time and row limits, rate limiting",
-      ],
-      metrics: [
-        { value: "147,000+", label: "transactions" },
-        { value: "9 of 12", label: "benchmark answers right" },
-        { value: "28", label: "tests in CI" },
-      ],
-      tags: ["blockchain", "ml", "live"],
-      image: "/projects/bitcoin.jpg",
-      link: "https://btc.zenishborad.me",
-      code: `${gh}/DeFi-Blockchain-Analytics/tree/main/bitcoin-text-to-sql`,
-      ci: ci("DeFi-Blockchain-Analytics", "bitcoin-text-to-sql.yml"),
-      skills: ["Python", "Bitcoin Core RPC", "SQLite", "Gemini API", "Flask"],
     },
     {
       slug: "amm",

@@ -14,9 +14,10 @@ const links = [
       <span class="seal mono" aria-hidden="true">ZB</span>
       <span class="name">{c.name}</span>
     </a>
+    <span class="here mono" aria-hidden="true"></span>
 
     <nav class="nav" aria-label="Sections">
-      {links.map((l) => <a href={l.href} data-nav={l.href.slice(1)}>{l.label}</a>)}
+      {links.map((l) => <a href={l.href} data-nav={l.href.slice(1)} data-label={l.label}>{l.label}</a>)}
     </nav>
 
     <div class="tools">
@@ -35,10 +36,12 @@ const links = [
     </div>
   </div>
 
+  <span class="progress" aria-hidden="true"></span>
+
   <div class="mobile" id="mobile-menu" hidden>
     <nav class="wrap" aria-label="Sections">
       {links.map((l, i) => (
-        <a href={l.href}><span class="mono">{String(i + 1).padStart(2, "0")}</span>{l.label}</a>
+        <a href={l.href} data-nav={l.href.slice(1)}><span class="mono">{String(i + 1).padStart(2, "0")}</span>{l.label}</a>
       ))}
       <a href={c.resume} target="_blank" rel="noopener"><span class="mono">↗</span>Résumé (PDF)</a>
     </nav>
@@ -50,7 +53,7 @@ const links = [
     position: sticky;
     top: 0;
     z-index: 40;
-    background: color-mix(in srgb, var(--paper) 82%, transparent);
+    background: color-mix(in srgb, var(--paper) 95%, transparent);
     backdrop-filter: saturate(1.4) blur(10px);
     -webkit-backdrop-filter: saturate(1.4) blur(10px);
     border-bottom: 1px solid transparent;
@@ -68,6 +71,7 @@ const links = [
   }
   .name { font-size: 15px; letter-spacing: -0.01em; }
 
+  .here { display: none; }
   .nav { display: flex; gap: 4px; margin: 0 auto; }
   .nav a {
     position: relative;
@@ -79,10 +83,15 @@ const links = [
     transition: color 0.15s ease, background-color 0.15s ease;
   }
   .nav a:hover { color: var(--ink); background: var(--paper-2); }
-  .nav a.active { color: var(--ink); }
-  .nav a.active::after {
-    content: ""; position: absolute; left: 12px; right: 12px; bottom: 3px;
-    height: 1.5px; background: var(--ink);
+  .nav a.active { color: var(--accent); background: var(--accent-soft); font-weight: 600; }
+  .nav a.active::before {
+    content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 7px;
+    border-radius: 50%; background: currentColor; vertical-align: 2px;
+  }
+
+  .progress {
+    position: absolute; left: 0; right: 0; bottom: -1px; height: 2px;
+    background: var(--accent); transform-origin: left; transform: scaleX(var(--p, 0));
   }
 
   .tools { display: flex; align-items: center; gap: 8px; }
@@ -109,12 +118,20 @@ const links = [
   .mobile a {
     display: flex; gap: 16px; align-items: baseline;
     padding: 14px 0; border-bottom: 1px solid var(--rule);
-    font-family: var(--font-display); font-size: 30px; text-decoration: none;
+    font-family: var(--font-display); font-size: 24px; font-weight: 600; letter-spacing: -0.03em; text-decoration: none;
   }
   .mobile a .mono { font-size: 12px; color: var(--ink-3); }
+  .mobile a.active { color: var(--accent); }
+  .mobile a.active .mono { color: var(--accent); }
 
   @media (max-width: 860px) {
     .nav, .kbd-btn .kbd { display: none; }
+    .here:not(:empty) {
+      display: inline-flex; align-items: center; height: 30px; padding: 0 11px; margin-right: auto;
+      border-radius: 999px; background: var(--accent-soft); color: var(--accent);
+      font-size: 12px; font-weight: 600; white-space: nowrap;
+    }
+    .tools { margin-left: auto; }
     .menu-btn { display: inline-flex; }
   }
   @media (max-width: 480px) {
@@ -125,7 +142,11 @@ const links = [
 
 <script>
   const bar = document.querySelector<HTMLElement>(".bar")!;
-  const onScroll = () => bar.classList.toggle("scrolled", window.scrollY > 8);
+  const onScroll = () => {
+    bar.classList.toggle("scrolled", window.scrollY > 8);
+    const max = document.documentElement.scrollHeight - innerHeight;
+    bar.style.setProperty("--p", String(max > 0 ? Math.min(1, scrollY / max) : 0));
+  };
   onScroll();
   addEventListener("scroll", onScroll, { passive: true });
 
@@ -162,12 +183,29 @@ const links = [
 
   // Highlight the section in view
   const navLinks = [...document.querySelectorAll<HTMLAnchorElement>("[data-nav]")];
+  const here = document.querySelector<HTMLElement>(".here")!;
+  const labels = ["work", "about", "experience", "contact"];
+  const setHere = (id: string | null) => {
+    const a = navLinks.find((l) => l.dataset.nav === id);
+    here.textContent = id && a ? `§ ${String(labels.indexOf(id) + 1).padStart(2, "0")} ${a.dataset.label}` : "";
+  };
   const spy = new IntersectionObserver(
     (entries) => entries.forEach((e) => {
       if (!e.isIntersecting) return;
-      navLinks.forEach((a) => a.classList.toggle("active", a.dataset.nav === e.target.id));
+      setHere(e.target.id);
+      navLinks.forEach((a) => {
+        const on = a.dataset.nav === e.target.id;
+        a.classList.toggle("active", on);
+        if (on) a.setAttribute("aria-current", "location"); else a.removeAttribute("aria-current");
+      });
     }),
     { rootMargin: "-45% 0px -50% 0px" },
   );
-  navLinks.forEach((a) => { const s = document.getElementById(a.dataset.nav!); if (s) spy.observe(s); });
+  [...new Set(navLinks.map((a) => a.dataset.nav!))].forEach((id) => { const s = document.getElementById(id); if (s) spy.observe(s); });
+  const hero = document.querySelector("main > section");
+  if (hero) new IntersectionObserver(([e]) => {
+    if (!e.isIntersecting) return;
+    setHere(null);
+    navLinks.forEach((a) => { a.classList.remove("active"); a.removeAttribute("aria-current"); });
+  }, { rootMargin: "-45% 0px -50% 0px" }).observe(hero);
 </script>
