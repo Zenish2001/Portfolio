@@ -1,1 +1,1 @@
-Project screenshots: aml.png, chainproof.png, creditlens.png, trading-bot.png, bitcoin.png and simpleamm.png.
+Project screenshots: aml.jpg, chainproof.jpg, creditlens.jpg, trading-bot.jpg, bitcoin.jpg and simpleamm.jpg.

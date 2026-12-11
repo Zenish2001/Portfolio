@@ -1,39 +1,91 @@
 ---
 import Header from "../components/Header.astro";
 import Hero from "../components/Hero.astro";
-import About from "../components/About.astro";
 import Projects from "../components/Projects.astro";
+import About from "../components/About.astro";
 import Experience from "../components/Experience.astro";
-import Education from "../components/Education.astro";
 import Footer from "../components/Footer.astro";
-import { siteConfig } from "../config";
+import CommandPalette from "../components/CommandPalette.astro";
+import { siteConfig as c } from "../config";
 import "../styles/global.css";
+
+const title = `${c.name} · ${c.title}`;
+const ogImage = `${c.siteUrl}/og.png`;
+const person = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: c.name,
+  jobTitle: "Backend Software Engineer",
+  url: c.siteUrl,
+  email: `mailto:${c.social.email}`,
+  sameAs: [c.social.linkedin, c.social.github],
+  alumniOf: ["Northeastern University", "Parul University"],
+  address: { "@type": "PostalAddress", addressLocality: "Boston", addressRegion: "MA" },
+};
 ---
 
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={c.description} />
+    <link rel="canonical" href={`${c.siteUrl}/`} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width" />
-    <meta name="generator" content={Astro.generator} />
-    <meta name="description" content={siteConfig.description} />
+    <meta name="theme-color" content="#f3efe6" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0f0f0d" media="(prefers-color-scheme: dark)" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={`${c.siteUrl}/`} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={c.headline + " " + c.tagline} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={ogImage} />
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
-    <title>{siteConfig.name} - {siteConfig.title}</title>
+
+    <!-- Theme before first paint: saved choice, else the system setting -->
+    <script is:inline>
+      (function () {
+        var t = null;
+        try { t = localStorage.getItem("theme"); } catch (e) {}
+        if (t !== "dark" && t !== "light") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        document.documentElement.dataset.theme = t;
+        document.documentElement.classList.add("js");
+      })();
+    </script>
+    <script type="application/ld+json" set:html={JSON.stringify(person)} />
   </head>
   <body>
+    <a class="skip" href="#main">Skip to content</a>
     <Header />
-    <section>
+    <main id="main">
       <Hero />
-      <About />
       <Projects />
+      <About />
       <Experience />
-      <Education />
-    </section>
+    </main>
     <Footer />
+    <CommandPalette />
+
+    <script>
+      // Reveal sections as they scroll into view.
+      const io = new IntersectionObserver(
+        (entries) => entries.forEach((e) => {
+          if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+        }),
+        { rootMargin: "0px 0px -8% 0px" },
+      );
+      document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
+    </script>
   </body>
 </html>

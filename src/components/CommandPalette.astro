@@ -1,0 +1,154 @@
+---
+import { siteConfig as c } from "../config";
+
+type Item = { group: string; label: string; hint?: string; href?: string; external?: boolean; action?: string };
+const items: Item[] = [
+  { group: "Go to", label: "Work", href: "#work" },
+  { group: "Go to", label: "About", href: "#about" },
+  { group: "Go to", label: "Experience", href: "#experience" },
+  { group: "Go to", label: "Contact", href: "#contact" },
+  ...c.projects.flatMap((p) => [
+    { group: "Projects", label: p.name, hint: "jump", href: `#block-${p.slug}` },
+    ...(p.link ? [{ group: "Projects", label: `${p.name}: live demo`, hint: "open", href: p.link, external: true }] : []),
+    { group: "Projects", label: `${p.name}: code`, hint: "GitHub", href: p.code, external: true },
+  ]),
+  { group: "Actions", label: "Copy email address", hint: c.social.email, action: "copy" },
+  { group: "Actions", label: "Verify the project chain", action: "verify" },
+  { group: "Actions", label: "Switch light / dark theme", action: "theme" },
+  { group: "Actions", label: "Open résumé (PDF)", href: c.resume, external: true },
+  { group: "Actions", label: "GitHub profile", href: c.social.github, external: true },
+  { group: "Actions", label: "LinkedIn", href: c.social.linkedin, external: true },
+];
+---
+
+<dialog class="palette" aria-label="Command menu" data-email={c.social.email}>
+  <div class="box">
+    <div class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input
+        type="text" placeholder="Jump to a project, open a demo, copy email…"
+        role="combobox" aria-expanded="true" aria-controls="pal-list" aria-autocomplete="list"
+        autocomplete="off" spellcheck="false"
+      />
+      <kbd class="mono">esc</kbd>
+    </div>
+    <ul id="pal-list" role="listbox" aria-label="Commands">
+      {items.map((it, i) => (
+        <li
+          role="option" id={`pal-${i}`} aria-selected="false"
+          data-group={it.group} data-href={it.href} data-external={it.external ? "1" : undefined} data-action={it.action}
+          data-search={`${it.group} ${it.label} ${it.hint ?? ""}`.toLowerCase()}
+        >
+          <span class="g mono">{it.group}</span>
+          <span class="lab">{it.label}</span>
+          {it.hint && <span class="hint mono">{it.hint}</span>}
+        </li>
+      ))}
+    </ul>
+    <p class="none mono" hidden>No matches</p>
+    <p class="foot mono"><span>↑↓ move</span><span>↵ open</span><span>esc close</span></p>
+  </div>
+</dialog>
+
+<style>
+  .palette {
+    width: min(620px, calc(100vw - 24px));
+    margin: 12vh auto auto;
+    padding: 0; border: 1px solid var(--ink); border-radius: 8px;
+    background: var(--card); color: var(--ink);
+    box-shadow: 8px 8px 0 var(--ink);
+  }
+  .palette::backdrop { background: color-mix(in srgb, var(--paper) 55%, transparent); backdrop-filter: blur(3px); }
+  .search { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--rule-strong); }
+  .search svg { width: 18px; height: 18px; color: var(--ink-3); flex: none; }
+  input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--ink); font-size: 16px; font-family: inherit; }
+  input::placeholder { color: var(--ink-3); }
+  kbd { font-size: 11px; padding: 2px 6px; border: 1px solid var(--rule-strong); border-radius: 4px; color: var(--ink-3); }
+  ul { list-style: none; margin: 0; padding: 6px; max-height: min(52vh, 420px); overflow: auto; }
+  li {
+    display: grid; grid-template-columns: 78px minmax(0, 1fr) auto; align-items: center; gap: 10px;
+    padding: 10px 10px; border-radius: 6px; cursor: pointer; font-size: 14.5px;
+  }
+  li[hidden] { display: none; }
+  li[aria-selected="true"] { background: var(--ink); color: var(--paper); }
+  li[aria-selected="true"] .g, li[aria-selected="true"] .hint { color: color-mix(in srgb, var(--paper) 70%, transparent); }
+  .g { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-3); }
+  .lab { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .hint { font-size: 11.5px; color: var(--ink-3); max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .none { padding: 18px; color: var(--ink-3); font-size: 13px; }
+  .foot { display: flex; gap: 16px; padding: 10px 16px; border-top: 1px solid var(--rule); font-size: 11px; color: var(--ink-3); }
+  @media (max-width: 520px) { li { grid-template-columns: minmax(0, 1fr) auto; } .g { display: none; } }
+</style>
+
+<script>
+  const dlg = document.querySelector<HTMLDialogElement>(".palette")!;
+  const input = dlg.querySelector("input")!;
+  const opts = [...dlg.querySelectorAll<HTMLLIElement>("[role=option]")];
+  const none = dlg.querySelector<HTMLElement>(".none")!;
+  let active = -1;
+  let opener: Element | null = null;
+
+  const visible = () => opts.filter((o) => !o.hidden);
+  function setActive(i: number) {
+    const v = visible();
+    if (!v.length) { active = -1; input.removeAttribute("aria-activedescendant"); return; }
+    active = (i + v.length) % v.length;
+    opts.forEach((o) => o.setAttribute("aria-selected", "false"));
+    v[active].setAttribute("aria-selected", "true");
+    input.setAttribute("aria-activedescendant", v[active].id);
+    v[active].scrollIntoView({ block: "nearest" });
+  }
+  function filter() {
+    const q = input.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    opts.forEach((o) => (o.hidden = !q.every((w) => o.dataset.search!.includes(w))));
+    none.hidden = visible().length > 0;
+    setActive(0);
+  }
+  function open() {
+    if (dlg.open) return;
+    opener = document.activeElement;
+    input.value = "";
+    filter();
+    dlg.showModal();
+    input.focus();
+  }
+  function close() { dlg.close(); }
+  dlg.addEventListener("close", () => (opener as HTMLElement | null)?.focus?.());
+
+  async function run(o: HTMLLIElement) {
+    const { href, external, action } = o.dataset;
+    close();
+    if (href && external) { window.open(href, "_blank", "noopener"); return; }
+    if (href) {
+      const el = document.querySelector(href);
+      el?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      history.replaceState(null, "", href);
+      return;
+    }
+    if (action === "copy") {
+      try { await navigator.clipboard.writeText(dlg.dataset.email!); } catch {}
+      (document.querySelector("[data-copy]") as HTMLElement | null)?.click();
+    }
+    if (action === "theme") dispatchEvent(new Event("toggle-theme"));
+    if (action === "verify") dispatchEvent(new Event("verify-chain"));
+  }
+
+  input.addEventListener("input", filter);
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowDown") { e.preventDefault(); setActive(active + 1); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); setActive(active - 1); }
+    else if (e.key === "Enter") { e.preventDefault(); const v = visible(); if (v[active]) run(v[active]); }
+  });
+  opts.forEach((o) => {
+    o.addEventListener("click", () => run(o));
+    o.addEventListener("mousemove", () => { const i = visible().indexOf(o); if (i !== active) setActive(i); });
+  });
+  dlg.addEventListener("click", (e) => { if (e.target === dlg) close(); }); // click on backdrop
+
+  document.querySelectorAll("[data-palette-open]").forEach((b) => b.addEventListener("click", open));
+  addEventListener("keydown", (e) => {
+    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test((e.target as HTMLElement).tagName) || (e.target as HTMLElement).isContentEditable;
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); dlg.open ? close() : open(); }
+    else if (e.key === "/" && !typing && !dlg.open) { e.preventDefault(); open(); }
+  });
+</script>

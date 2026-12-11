@@ -1,74 +1,53 @@
 ---
-import { siteConfig } from "../config";
-const hasExperience = siteConfig.experience && siteConfig.experience.length > 0;
+import { siteConfig as c } from "../config";
+const groups = [
+  { title: "Work", items: c.experience },
+  { title: "Education", items: c.education },
+];
 ---
 
-{
-  hasExperience && (
-    <section id="experience" class="px-8 sm:px-12 md:px-16 lg:px-24 py-10 sm:py-12 md:py-14 lg:py-16">
-      <div>
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-start">
-          <div class="lg:col-span-4">
-            <h2 class="text-3xl sm:text-4xl md:text-5xl xl:text-6xl 2xl:text-7xl font-bold text-gray-900">
-              Experience
-            </h2>
-            <div
-              class="w-[75px] h-[5px] mt-2 rounded-full"
-              style={`background-color: ${siteConfig.accentColor}`}
-            />
-          </div>
-
-          <div class="lg:col-span-8">
-            <div class="relative">
-              {siteConfig.experience.map((exp, index) => (
-                <div class="relative mb-12 last:mb-0">
-                  {/* Timeline dot at top of card */}
-                  <div
-                    class="absolute left-1/2 -top-2 w-4 h-4 bg-white border-2 rounded-full -translate-x-1/2 z-20 transition-all duration-300"
-                    style={`border-color: ${siteConfig.accentColor}; background-color: ${siteConfig.accentColor}`}
-                  />
-
-                  {/* Connecting line below card */}
-                  {index < siteConfig.experience.length - 1 && (
-                    <div class="absolute left-1/2 bottom-0 w-0.5 h-12 bg-gray-300 -translate-x-1/2 translate-y-full z-10" />
-                  )}
-
-                  {/* Experience card */}
-                  <div class="bg-white rounded-lg shadow-sm border border-gray-100 p-4 sm:p-5 md:p-6 hover:shadow-md transition-shadow duration-300">
-                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-4">
-                      <div>
-                        <h3 class="text-lg sm:text-xl font-semibold text-gray-900">
-                          {exp.title}
-                        </h3>
-                        <p
-                          class="text-base sm:text-lg"
-                          style={`color: ${siteConfig.accentColor}`}
-                        >
-                          {exp.company}
-                        </p>
-                      </div>
-                      <span class="text-xs sm:text-sm text-gray-500 mt-2 sm:mt-0">
-                        {exp.dateRange}
-                      </span>
-                    </div>
-
-                    <ul class="space-y-2">
-                      {exp.bullets.map((bullet) => (
-                        <li class="flex items-start">
-                          <span class="inline-block w-1.5 h-1.5 rounded-full bg-gray-400 mt-2 mr-3 flex-shrink-0" />
-                          <span class="text-sm sm:text-base text-gray-600">
-                            {bullet}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
+<section id="experience" aria-labelledby="exp-title">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="num">§ 03</span>
+      <h2 id="exp-title">Experience</h2>
+    </div>
+    {groups.map((g) => (
+      <div class="group">
+        <p class="cap mono reveal">{g.title}</p>
+        <ol class="entries">
+          {g.items.map((e) => (
+            <li class="entry reveal">
+              <p class="when mono">{e.dateRange}</p>
+              <div class="what">
+                <h3>{e.role}</h3>
+                <p class="org">{e.org} <span>· {e.place}</span></p>
+                {e.bullets.length > 0 && (
+                  <ul>{e.bullets.map((b) => <li>{b}</li>)}</ul>
+                )}
+              </div>
+            </li>
+          ))}
+        </ol>
       </div>
-    </section>
-  )
-}
+    ))}
+  </div>
+</section>
+
+<style>
+  .group + .group { margin-top: 48px; }
+  .cap { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-3); padding-bottom: 10px; border-bottom: 1px solid var(--ink); }
+  .entries { list-style: none; margin: 0; padding: 0; }
+  .entry { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 24px; padding: 22px 0; border-bottom: 1px solid var(--rule); }
+  .when { font-size: 13px; color: var(--ink-3); padding-top: 6px; }
+  h3 { font-size: 21px; font-weight: 600; letter-spacing: -0.015em; }
+  .org { margin-top: 4px; font-size: 15px; color: var(--accent); font-weight: 500; }
+  .org span { color: var(--ink-3); font-weight: 400; }
+  ul { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; max-width: 72ch; }
+  ul li { position: relative; padding-left: 20px; font-size: 15px; line-height: 1.55; color: var(--ink-2); }
+  ul li::before { content: "↳"; position: absolute; left: 0; color: var(--ink-3); font-family: var(--font-mono); font-size: 12px; top: 3px; }
+  @media (max-width: 720px) {
+    .entry { grid-template-columns: 1fr; gap: 6px; }
+    .when { padding-top: 0; }
+  }
+</style>

@@ -1,116 +1,312 @@
 ---
-import { siteConfig } from "../config";
-const hasProjects = siteConfig.projects && siteConfig.projects.length > 0;
+import { siteConfig as c, tagLabels, type Tag } from "../config";
+import { buildChain, GENESIS, short } from "../lib/chain";
+
+const chain = buildChain(c.projects);
+const tags = Object.keys(tagLabels) as Tag[];
+const pad = (n: number) => String(n).padStart(2, "0");
 ---
 
-{
-  hasProjects && (
-    <section id="projects" class="px-8 sm:px-12 md:px-16 lg:px-24 py-10 sm:py-12 md:py-14 lg:py-16">
-      <div>
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-start">
-          <div class="lg:col-span-4">
-            <h2 class="text-3xl sm:text-4xl md:text-5xl xl:text-6xl 2xl:text-7xl font-bold text-gray-900">
-              Projects
-            </h2>
-            <div
-              class="w-[75px] h-[5px] mt-2 rounded-full"
-              style={`background-color: ${siteConfig.accentColor}`}
-            />
-          </div>
+<section id="work" aria-labelledby="work-title">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="num">§ 01</span>
+      <h2 id="work-title">Work</h2>
+      <span class="aside">{c.projects.length} projects, each one a block in a chain</span>
+    </div>
 
-          <div class="lg:col-span-8">
-            <div class="space-y-8">
-              {siteConfig.projects.map((project, index) => (
-                <div class="relative overflow-hidden bg-gray-50 rounded-xl sm:rounded-2xl border border-gray-200 transition-all duration-300 hover:bg-white hover:shadow-xl hover:border-gray-300">
-                  {project.image && (
-                    <a href={project.link || project.code} target="_blank" rel="noopener noreferrer" class="block border-b border-gray-200 bg-gray-900">
-                      <img
-                        src={project.image}
-                        alt={`Screenshot of ${project.name}`}
-                        loading="lazy"
-                        class="w-full h-48 sm:h-64 object-cover object-top transition-transform duration-500 hover:scale-[1.02]"
-                      />
+    <div class="toolbar reveal">
+      <div class="filters" role="group" aria-label="Filter projects">
+        <button type="button" class="f" data-filter="all" aria-pressed="true">All</button>
+        {tags.map((t) => <button type="button" class="f" data-filter={t} aria-pressed="false">{tagLabels[t]}</button>)}
+      </div>
+      <div class="verify">
+        <p class="status mono" role="status" aria-live="polite" data-state="pending">
+          <span class="ico" aria-hidden="true"></span>
+          <span class="msg">Verifying the chain in your browser…</span>
+        </p>
+        <button type="button" class="btn small" data-verify>Verify again</button>
+        <button type="button" class="btn small" data-tamper aria-pressed="false">Try tampering</button>
+      </div>
+    </div>
+    <p class="explain reveal">
+      Each project is a block. Its SHA-256 hash covers the text you read below plus the previous block's hash,
+      the same idea as my <a href="#block-chainproof">ChainProof</a> audit trail. Your browser has just recomputed every hash.
+      Press <b>Try tampering</b> to change one number and watch the chain break.
+    </p>
+
+    <ol class="chain" data-genesis={GENESIS}>
+      {chain.map(({ project: p, prev, hash }, i) => {
+        let n = 0;
+        return (
+          <li class="block reveal" id={`block-${p.slug}`} data-block data-prev={prev} data-hash={hash} data-tags={p.tags.join(" ")}>
+            <div class="rail" aria-hidden="true">
+              <span class="node mono">{pad(i + 1)}</span>
+            </div>
+            <article class="card" aria-labelledby={`t-${p.slug}`}>
+              <header class="hashbar mono">
+                <span class="hb-item" title={prev}><span class="k">prev</span> {short(prev)}</span>
+                <span class="arrow" aria-hidden="true">→</span>
+                <span class="hb-item" title={hash}><span class="k">hash</span> {short(hash)}</span>
+                <span class="seal" data-seal><span class="sr-only">Block status: </span><span data-seal-text>checking</span></span>
+              </header>
+
+              <div class="body">
+                <div class="text">
+                  <p class="meta mono">
+                    <span>Block {pad(i + 1)}</span><span>{p.period}</span>{p.note && <span>{p.note}</span>}
+                  </p>
+                  <h3 id={`t-${p.slug}`} class="display" data-h={n++}>{p.name}</h3>
+                  <p class="desc" data-h={n++}>{p.description}</p>
+
+                  <dl class="metrics">
+                    {p.metrics.map((m, k) => (
+                      <div class="m">
+                        <dt class="sr-only">{m.label}</dt>
+                        <dd class="mv mono" data-h={1 + 1 + p.highlights.length + k * 2} data-metric={`${p.slug}-${k}`}>{m.value}</dd>
+                        <dd class="ml" data-h={1 + 1 + p.highlights.length + k * 2 + 1}>{m.label}</dd>
+                      </div>
+                    ))}
+                  </dl>
+
+                  <ul class="hl">
+                    {p.highlights.map((h, k) => <li data-h={2 + k}>{h}</li>)}
+                  </ul>
+
+                  <div class="skills">{p.skills.map((s) => <span class="chip">{s}</span>)}</div>
+
+                  <div class="actions">
+                    {p.link && (
+                      <a class="btn small solid" href={p.link} target="_blank" rel="noopener">
+                        Live demo
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
+                      </a>
+                    )}
+                    <a class="btn small" href={p.code} target="_blank" rel="noopener">
+                      Code
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
                     </a>
-                  )}
-                  <div class="space-y-4 p-4 sm:p-6 md:p-8">
-                    <div>
-                      <span
-                        class="text-sm font-mono"
-                        style={{ color: siteConfig.accentColor }}
-                      >
-                        0{index + 1}
-                      </span>
-                      <h3 class="text-xl sm:text-2xl font-bold text-gray-900 mt-1">
-                        {project.name}
-                      </h3>
-                    </div>
-
-                    <p class="text-base sm:text-lg text-gray-600 leading-relaxed">
-                      {project.description}
-                    </p>
-
-                    {project.highlights && project.highlights.length > 0 && (
-                      <ul class="space-y-2">
-                        {project.highlights.map((item) => (
-                          <li class="flex items-start gap-3 text-sm sm:text-base text-gray-700">
-                            <span
-                              class="mt-2 w-1.5 h-1.5 rounded-full flex-shrink-0"
-                              style={`background-color: ${siteConfig.accentColor}`}
-                            />
-                            <span>{item}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-
-                    {project.skills && project.skills.length > 0 && (
-                      <div class="flex flex-wrap gap-1.5 sm:gap-2 pt-2">
-                        {project.skills.map((skill) => (
-                          <span class="px-2.5 py-1 bg-white border border-gray-200 text-gray-700 rounded-md text-xs sm:text-sm font-medium">
-                            {skill}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-
-                    {(project.link || project.code) && (
-                      <div class="flex flex-wrap gap-3 pt-2">
-                        {project.link && (
-                          <a
-                            href={project.link}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold text-white transition-opacity duration-300 hover:opacity-90"
-                            style={`background-color: ${siteConfig.accentColor}`}
-                          >
-                            Live demo
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 17L17 7M17 7H7M17 7V17" />
-                            </svg>
-                          </a>
-                        )}
-                        {project.code && (
-                          <a
-                            href={project.code}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold text-gray-900 bg-white border border-gray-300 transition-colors duration-300 hover:border-gray-900"
-                          >
-                            Code
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 17L17 7M17 7H7M17 7V17" />
-                            </svg>
-                          </a>
-                        )}
-                      </div>
+                    {p.ci && (
+                      <a class="ci" href={p.ci.url} target="_blank" rel="noopener" title="Live CI status from GitHub Actions">
+                        <img src={p.ci.badge} alt={`${p.name}: CI status`} height="20" loading="lazy" decoding="async" />
+                      </a>
                     )}
                   </div>
                 </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-  )
-}
+
+                <a class="shot" href={p.link || p.code} target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+                  <img src={p.image} alt="" loading="lazy" decoding="async" width="1400" height="875" />
+                </a>
+              </div>
+            </article>
+          </li>
+        );
+      })}
+    </ol>
+    <p class="empty mono" hidden>No projects match that filter.</p>
+  </div>
+</section>
+
+<style>
+  .toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; }
+  .filters { display: flex; flex-wrap: wrap; gap: 6px; }
+  .f {
+    height: 34px; padding: 0 14px; border-radius: 999px;
+    border: 1px solid var(--rule-strong); background: transparent; color: var(--ink-2);
+    font-size: 13.5px; font-weight: 500; cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .f:hover { border-color: var(--ink); color: var(--ink); }
+  .f[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+
+  .verify { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .status {
+    display: inline-flex; align-items: center; gap: 8px;
+    min-height: 34px; padding: 6px 12px; border-radius: 999px;
+    font-size: 12.5px; border: 1px solid var(--rule-strong); color: var(--ink-2);
+  }
+  .status .ico { width: 8px; height: 8px; border-radius: 50%; background: var(--ink-3); }
+  .status[data-state="ok"] { color: var(--ok); background: var(--ok-bg); border-color: transparent; }
+  .status[data-state="ok"] .ico { background: var(--ok); }
+  .status[data-state="bad"] { color: var(--bad); background: var(--bad-bg); border-color: transparent; }
+  .status[data-state="bad"] .ico { background: var(--bad); }
+  [data-tamper][aria-pressed="true"] { background: var(--bad); border-color: var(--bad); color: var(--paper); }
+
+  .explain { margin-top: 18px; max-width: 70ch; font-size: 14.5px; line-height: 1.6; color: var(--ink-3); }
+  .explain a { color: var(--ink-2); text-underline-offset: 3px; }
+  .explain b { color: var(--ink-2); font-weight: 600; }
+
+  .chain { list-style: none; margin: 40px 0 0; padding: 0; }
+  .block { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 0 20px; }
+  .block[hidden] { display: none; }
+  .rail { position: relative; display: flex; justify-content: center; }
+  .rail::before {
+    content: ""; position: absolute; top: 0; bottom: 0; left: 50%;
+    border-left: 1.5px dashed var(--rule-strong);
+  }
+  .block:first-child .rail::before { top: 24px; }
+  .block:last-of-type .rail::before { bottom: calc(100% - 24px); }
+  .node {
+    position: relative; z-index: 1; margin-top: 8px;
+    display: grid; place-items: center; width: 40px; height: 40px;
+    border-radius: 50%; background: var(--paper); border: 1.5px solid var(--ink);
+    font-size: 12px; font-weight: 600;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  }
+  .block.ok .node { background: var(--ink); color: var(--paper); }
+  .block.bad .node { background: var(--bad); border-color: var(--bad); color: var(--paper); }
+  .block.bad .rail::before { border-left-color: var(--bad); }
+
+  .card {
+    margin-bottom: 28px;
+    background: var(--card);
+    border: 1px solid var(--rule-strong);
+    border-radius: 6px;
+    overflow: hidden;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+  }
+  .card:hover { border-color: var(--ink); box-shadow: 6px 6px 0 var(--ink); transform: translate(-2px, -2px); }
+  .block.bad .card { border-color: var(--bad); box-shadow: 6px 6px 0 var(--bad); }
+
+  .hashbar {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px;
+    padding: 10px 18px; border-bottom: 1px dashed var(--rule-strong);
+    font-size: 11.5px; color: var(--ink-3); background: var(--paper-2);
+  }
+  .hashbar .k { color: var(--ink-2); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; margin-right: 2px; }
+  .hashbar .arrow { color: var(--ink-3); }
+  .seal {
+    margin-left: auto; display: inline-flex; align-items: center; gap: 6px;
+    padding: 2px 9px; border-radius: 999px; border: 1px solid var(--rule-strong);
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em;
+  }
+  .block.ok .seal { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 45%, transparent); background: var(--ok-bg); }
+  .block.bad .seal { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 45%, transparent); background: var(--bad-bg); }
+
+  .body { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
+  .text { padding: clamp(20px, 3vw, 32px); }
+  .meta { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 11.5px; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.06em; }
+  h3 { margin-top: 10px; font-size: clamp(32px, 4vw, 46px); line-height: 1; letter-spacing: -0.02em; }
+  .desc { margin-top: 12px; font-size: 15.5px; line-height: 1.6; color: var(--ink-2); }
+
+  .metrics {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: 22px 0 0; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--rule);
+  }
+  .m { padding: 12px 12px 12px 0; }
+  .m + .m { padding-left: 14px; border-left: 1px solid var(--rule); }
+  .mv { margin: 0; font-size: clamp(19px, 2vw, 25px); font-weight: 600; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  .mv.tampered { color: var(--bad); text-decoration: underline wavy; text-underline-offset: 4px; }
+  .ml { margin: 2px 0 0; font-size: 12.5px; color: var(--ink-3); line-height: 1.35; }
+
+  .hl { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 8px; }
+  .hl li { position: relative; padding-left: 20px; font-size: 14.5px; line-height: 1.5; color: var(--ink-2); }
+  .hl li::before { content: "↳"; position: absolute; left: 0; color: var(--ink-3); font-family: var(--font-mono); font-size: 12px; top: 2px; }
+
+  .skills { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .actions { margin-top: 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .ci { display: inline-flex; margin-left: 4px; }
+  .ci img { height: 20px; width: auto; }
+
+  .shot { display: block; position: relative; border-left: 1px solid var(--rule-strong); background: var(--paper-2); overflow: hidden; }
+  .shot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top left; transition: transform 0.5s ease; }
+  .card:hover .shot img { transform: scale(1.025); }
+
+  .empty { margin-top: 24px; color: var(--ink-3); }
+
+  @media (max-width: 900px) {
+    .body { grid-template-columns: 1fr; }
+    .shot { order: -1; border-left: 0; border-bottom: 1px solid var(--rule-strong); aspect-ratio: 16 / 9; }
+  }
+  @media (max-width: 560px) {
+    .status { width: 100%; font-size: 11.5px; }
+    .block { grid-template-columns: 30px minmax(0, 1fr); gap: 0 10px; }
+    .node { width: 28px; height: 28px; font-size: 10.5px; }
+    .metrics { grid-template-columns: 1fr 1fr 1fr; }
+    .m + .m { padding-left: 10px; }
+    .hashbar .arrow, .hashbar .hb-item:first-child { display: none; }
+  }
+</style>
+
+<script>
+  const blocks = [...document.querySelectorAll<HTMLElement>("[data-block]")];
+  const status = document.querySelector<HTMLElement>(".status")!;
+  const msg = status.querySelector(".msg")!;
+  const genesis = document.querySelector<HTMLElement>(".chain")!.dataset.genesis!;
+  const enc = new TextEncoder();
+
+  async function sha256(s: string) {
+    const buf = await crypto.subtle.digest("SHA-256", enc.encode(s));
+    return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  }
+  const pieces = (b: HTMLElement) =>
+    [...b.querySelectorAll<HTMLElement>("[data-h]")]
+      .sort((a, z) => Number(a.dataset.h) - Number(z.dataset.h))
+      .map((e) => (e.textContent || "").trim());
+
+  async function verify() {
+    if (!window.crypto?.subtle) {
+      status.dataset.state = "pending";
+      msg.textContent = "This browser can't run the check (needs HTTPS)";
+      return;
+    }
+    status.dataset.state = "pending";
+    msg.textContent = "Verifying…";
+    const t0 = performance.now();
+    let prevRecomputed = genesis;
+    let good = 0;
+    for (const b of blocks) {
+      const recomputed = await sha256([b.dataset.prev, ...pieces(b)].join("\n"));
+      const contentOk = recomputed === b.dataset.hash;
+      const linkOk = b.dataset.prev === prevRecomputed;
+      const ok = contentOk && linkOk;
+      b.classList.toggle("ok", ok);
+      b.classList.toggle("bad", !ok);
+      b.querySelector("[data-seal-text]")!.textContent = ok ? "✓ verified" : !contentOk ? "✗ content changed" : "✗ broken link";
+      if (ok) good++;
+      prevRecomputed = recomputed;
+    }
+    const ms = (performance.now() - t0).toFixed(1);
+    const all = good === blocks.length;
+    status.dataset.state = all ? "ok" : "bad";
+    msg.textContent = all
+      ? `${good}/${blocks.length} blocks verified in your browser · ${ms} ms`
+      : `${blocks.length - good} of ${blocks.length} blocks fail verification`;
+  }
+
+  // Tampering: change one figure in the first block, then put it back.
+  const tamperBtn = document.querySelector<HTMLButtonElement>("[data-tamper]")!;
+  const target = document.querySelector<HTMLElement>("[data-metric]")!;
+  const original = target.textContent!;
+  const forged = original.replace(/\d/, (d) => String((Number(d) + 1) % 10));
+  tamperBtn.addEventListener("click", async () => {
+    const on = tamperBtn.getAttribute("aria-pressed") !== "true";
+    tamperBtn.setAttribute("aria-pressed", String(on));
+    tamperBtn.textContent = on ? "Restore" : "Try tampering";
+    target.textContent = on ? forged : original;
+    target.classList.toggle("tampered", on);
+    // Show everything so the broken blocks are visible
+    if (on) setFilter("all");
+    await verify();
+    if (on) target.closest("[data-block]")!.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
+  });
+  document.querySelector("[data-verify]")!.addEventListener("click", verify);
+  addEventListener("verify-chain", () => { document.getElementById("work")!.scrollIntoView(); verify(); });
+
+  // Filters
+  const filterBtns = [...document.querySelectorAll<HTMLButtonElement>("[data-filter]")];
+  const empty = document.querySelector<HTMLElement>(".empty")!;
+  function setFilter(f: string) {
+    filterBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.filter === f)));
+    let shown = 0;
+    blocks.forEach((b) => {
+      const show = f === "all" || b.dataset.tags!.split(" ").includes(f);
+      b.hidden = !show;
+      if (show) { shown++; b.classList.add("in"); }
+    });
+    empty.hidden = shown > 0;
+  }
+  filterBtns.forEach((b) => b.addEventListener("click", () => setFilter(b.dataset.filter!)));
+
+  verify();
+</script>
