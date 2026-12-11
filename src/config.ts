@@ -1,11 +1,11 @@
 export const siteConfig = {
   name: "Zenish Borad",
-  title: "Backend & Blockchain Engineer",
+  title: "Backend Software Engineer · Fintech",
   tagline:
-    "I build trading and on-chain systems whose results anyone can check for themselves. Every project below is deployed and live.",
+    "I build financial software you can check for yourself: live transaction monitoring, credit-risk models and trading systems with an on-chain audit trail.",
   availability: "Boston, MA · MS in Information Systems, Northeastern University",
   description:
-    "Zenish Borad, backend and blockchain engineer. MS in Information Systems at Northeastern University. Projects in on-chain verification, trading systems and blockchain data.",
+    "Zenish Borad, backend software engineer in fintech. MS in Information Systems at Northeastern University. Projects in AML transaction monitoring, credit risk, trading systems and on-chain verification.",
   accentColor: "#1e3a8a",
   resume: "/Zenish_Borad_Resume.pdf",
 
@@ -16,19 +16,35 @@ export const siteConfig = {
   },
 
   aboutMe:
-    "I'm a backend and blockchain engineer doing an MS in Information Systems at Northeastern University. I like systems you don't have to take on trust: my recent work records a trading bot's decisions on Ethereum so anyone can verify them, and turns plain-English questions into SQL over Bitcoin data from my own full node. Before that I was a backend intern at Sigzen Technologies, building data pipelines and dashboards.",
+    "I'm a backend engineer focused on reliable, auditable financial software, doing an MS in Information Systems at Northeastern University. I like systems you don't have to take on trust: a live anti-money-laundering monitor in Scala that explains every alert, credit-risk models that show exactly which features drive them, and a trading bot whose decisions are recorded on Ethereum so anyone can verify them. Before that I was a backend intern at Sigzen Technologies, building data pipelines and dashboards.",
 
   // Shown grouped in the About section
   skillGroups: [
-    { label: "Blockchain", items: ["Solidity", "Foundry", "Hardhat", "ERC-20 / 721 / 8004", "Ethers.js", "Web3.py", "Bitcoin Core RPC"] },
-    { label: "Backend", items: ["Python", "Flask", "SQL", "REST APIs", "JavaScript", "React"] },
-    { label: "Data & AI", items: ["pandas", "NumPy", "SQLite", "PostgreSQL", "Backtesting", "LLM Text-to-SQL"] },
-    { label: "DevOps", items: ["Docker", "AWS EC2", "GitHub Actions", "Vercel", "Linux"] },
+    { label: "Languages", items: ["Python", "SQL", "Scala", "Java", "JavaScript", "Solidity", "R"] },
+    { label: "Backend", items: ["Akka (Streams, HTTP)", "REST APIs", "Flask", "PostgreSQL", "SQLite"] },
+    { label: "Data & ML", items: ["Apache Spark", "scikit-learn", "XGBoost", "SHAP", "pandas", "Streamlit", "LLM APIs"] },
+    { label: "Fintech", items: ["AML Monitoring", "Credit Risk (PD, LGD)", "Backtesting", "Risk Metrics", "Audit Trails"] },
+    { label: "Blockchain", items: ["Ethereum", "Bitcoin", "Foundry", "Hardhat", "ERC-20 / 721 / 8004", "Web3.py", "Ethers.js"] },
+    { label: "Testing & DevOps", items: ["ScalaTest", "pytest", "GitHub Actions", "Docker", "AWS EC2", "Vercel", "Linux"] },
   ],
   // Fallback if skillGroups is removed
-  skills: ["Python", "Solidity", "SQL", "JavaScript", "Docker", "AWS"],
+  skills: ["Python", "Scala", "SQL", "Spark", "Docker", "AWS"],
 
   projects: [
+    {
+      name: "AML Scheme Detection",
+      description:
+        "Live anti-money-laundering monitoring in Scala: finds laundering schemes in millions of bank payments, explains every alert and groups them into SAR-style cases. A two-person team project.",
+      highlights: [
+        "Spark pipeline over 5.08M transactions with 34 behaviour and graph features; 84.5% of the top 100 daily alerts are real laundering on unseen days",
+        "Live Akka monitor scores 150,000+ payments a second (2.8 µs each), with features identical to Spark's",
+        "Finds as much laundering as hand-written rules with 64–96% fewer analyst hours",
+        "Beats the published model on real Bitcoin data (Elliptic, F1 0.825 vs 0.788); 112 tests in CI",
+      ],
+      image: "/projects/aml.png",
+      code: "https://github.com/Zenish2001/aml-scheme-detection",
+      skills: ["Scala", "Apache Spark", "Akka Streams", "Akka HTTP", "ScalaTest", "GitHub Actions"],
+    },
     {
       name: "ChainProof",
       description:
@@ -42,6 +58,19 @@ export const siteConfig = {
       link: "https://chainproof.zenishborad.me",
       code: "https://github.com/Zenish2001/ChainProof",
       skills: ["Solidity", "Foundry", "Python", "Web3.py", "ethers.js", "ERC-8004"],
+    },
+    {
+      name: "CreditLens",
+      description:
+        "Credit-risk models that predict a borrower's default probability (PD) and loss given default (LGD), combined into the Expected Loss a lender prices against.",
+      highlights: [
+        "Bootstrap stability selection cut 200 features to 8 for PD and 5 for LGD, and accuracy improved",
+        "Random Forest and XGBoost tuned and compared on both feature sets, with SHAP explanations and a drop-column audit",
+        "Streamlit risk calculator prices a single loan live; 17 tests in CI check each model reproduces its reported score",
+      ],
+      image: "/projects/creditlens.png",
+      code: "https://github.com/Zenish2001/CreditLens",
+      skills: ["Python", "scikit-learn", "XGBoost", "SHAP", "Streamlit", "pytest"],
     },
     {
       name: "Paper-Trading Bot",
@@ -92,9 +121,10 @@ export const siteConfig = {
       title: "Backend Engineer Intern",
       dateRange: "Jan 2024 - Aug 2024",
       bullets: [
-        "Merged inventory and sales data from three business systems into one dataset with Python (pandas), replacing a manual spreadsheet process",
-        "Containerized the pipeline with Docker so it ran the same in development and production",
-        "Built SQL dashboards that gave product and finance teams direct access to trend data",
+        "Built a Python (pandas) ETL pipeline merging data from 3 business systems, replacing manual spreadsheets",
+        "Containerized the pipeline with Docker and scheduled it to run consistently in development and production",
+        "Added automated checks for row counts, schema and missing values to catch errors before reporting",
+        "Built SQL dashboards that let 2 teams, Product and Finance, explore trend data on their own",
       ],
     },
   ],
@@ -103,7 +133,7 @@ export const siteConfig = {
     {
       school: "Northeastern University",
       degree: "Master of Science in Information Systems",
-      dateRange: "Sep 2025 - May 2027",
+      dateRange: "Sep 2025 - Dec 2027",
       achievements: ["GPA 3.7 / 4.0"],
     },
     {

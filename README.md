@@ -1,6 +1,6 @@
 # Zenish Borad · Portfolio
 
-My personal site, showing my live projects: ChainProof, a paper-trading bot, Bitcoin Text-to-SQL and SimpleAMM.
+My personal site, showing my projects: AML Scheme Detection, ChainProof, CreditLens, a paper-trading bot, Bitcoin Text-to-SQL and SimpleAMM.
 
 Built with Astro and Tailwind CSS, deployed on Vercel.
 
