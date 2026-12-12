@@ -109,7 +109,7 @@ export const siteConfig = {
         "A trading bot whose every decision is recorded on Ethereum, so anyone can verify it without trusting me.",
       highlights: [
         "Each decision hashed (keccak256), signed (ECDSA) and stored on Sepolia",
-        "The dashboard re-verifies all 30 records in your browser",
+        "The dashboard re-verifies all 30 records in your browser, step by step; a tamper test shows a 1¢ edit breaking the hash",
         "ERC-8004 agent, with a Validation Registry I wrote because the official deployments have none",
         "Foundry fuzz tests against forked Sepolia; browser and Python hash decisions identically",
         "Runs live as a BTC/ETH/SOL paper-trading bot on Coinbase prices: four indicators vote, with stop-loss and take-profit",
