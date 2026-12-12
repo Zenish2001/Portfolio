@@ -15,6 +15,8 @@ export function blockPieces(p: Project): string[] {
     p.description,
     ...p.highlights,
     ...p.metrics.flatMap((m) => [m.value, m.label]),
+    // Conditions under a figure are part of the claim, so they are hashed too.
+    ...p.metrics.flatMap((m) => (m.note ? [m.note] : [])),
   ].map((s) => s.trim());
 }
 

@@ -1,6 +1,8 @@
 // All site content lives here. Components only lay it out.
 
-export type Metric = { value: string; label: string };
+/** A figure on a project card. `note` states the conditions (dataset, split, units)
+ *  and is hashed with the card; `proof` opens the exact result, test run or record. */
+export type Metric = { value: string; label: string; note?: string; proof?: string };
 export type Project = {
   slug: string;
   name: string;
@@ -11,12 +13,25 @@ export type Project = {
   metrics: Metric[];
   tags: Tag[];
   image: string;
+  /** What the screenshot shows, when its numbers differ from the card's */
+  imageCaption?: string;
   link?: string;
   /** More live links, e.g. a second app inside the same project */
   extraLinks?: { label: string; url: string }[];
   code: string;
   ci?: { badge: string; url: string };
   skills: string[];
+};
+export type LedgerRow = {
+  value: string;
+  unit: string;
+  what: string;
+  /** Dataset, split, units and conditions, in one line */
+  context: string;
+  /** One proof link, or several runs (the CI row) */
+  source?: string;
+  proofLabel?: string;
+  runs?: { repo: string; tests: number; url: string }[];
 };
 export type Tag = "fintech" | "blockchain" | "ml" | "live";
 
@@ -28,6 +43,32 @@ export const tagLabels: Record<Tag, string> = {
 };
 
 const gh = "https://github.com/Zenish2001";
+// Pinned evidence: commits and green CI runs on main, checked 2026-12-12.
+const aml = `${gh}/aml-scheme-detection`;
+const amlAt = `${aml}/blob/9189c6a69af319659133f807c145b93d78e3180c`;
+export const proof = {
+  amlResults: `${amlAt}/README.md#headline-results-hi-small-test-days-sep-710-never-seen-in-training`,
+  amlMonitor: `${amlAt}/docs/decisions.md#39-the-live-monitor-akka-streams-and-one-actor`,
+  amlDaily: `${amlAt}/docs/decisions.md#33-the-stage-1-results-hold-on-every-test-day`,
+  chainproofVerify: "https://chainproof.zenishborad.me",
+  chainproofReadme: `${gh}/ChainProof/blob/e4643492364f8ee1676756ff5a72aff7180b0399/README.md#check-it-yourself`,
+  chainproofAgent: `${gh}/ChainProof/blob/e4643492364f8ee1676756ff5a72aff7180b0399/README.md#erc-8004`,
+  btcDataset: "https://btc.zenishborad.me/#dataset",
+  btcAccuracy: `${gh}/DeFi-Blockchain-Analytics/blob/cbe9b649dee05e0e43a0d02f41b8b1a75af5a6f5/bitcoin-text-to-sql/README.md#accuracy`,
+  ammReadme: `${gh}/DeFi-Blockchain-Analytics/blob/cbe9b649dee05e0e43a0d02f41b8b1a75af5a6f5/README.md#simpleamm`,
+  ammContract: `${gh}/DeFi-Blockchain-Analytics/blob/cbe9b649dee05e0e43a0d02f41b8b1a75af5a6f5/simple-amm/contracts/SimpleAMM.sol`,
+  creditlensResults: `${gh}/CreditLens/blob/47482cc2564ff779a97072a6246eac90817d89d2/README.md#key-results`,
+};
+// Green CI runs with their test totals, read from each run's log.
+export const testRuns = [
+  { repo: "AML", tests: 113, url: `${aml}/actions/runs/48956225178` },
+  { repo: "ChainProof", tests: 37, url: `${gh}/ChainProof/actions/runs/48926959047` },
+  { repo: "Text-to-SQL", tests: 28, url: `${gh}/DeFi-Blockchain-Analytics/actions/runs/48744542082` },
+  { repo: "CreditLens", tests: 17, url: `${gh}/CreditLens/actions/runs/48745018120` },
+];
+const testTotal = testRuns.reduce((n, r) => n + r.tests, 0);
+const run = (repo: string) => testRuns.find((r) => r.repo === repo)!.url;
+
 const ci = (repo: string, file = "ci.yml") => ({
   badge: `${gh}/${repo}/actions/workflows/${file}/badge.svg`,
   url: `${gh}/${repo}/actions/workflows/${file}`,
@@ -54,12 +95,32 @@ export const siteConfig = {
 
   // The hero's ledger: every number links to the page that proves it.
   ledger: [
-    { value: "150,535", unit: "payments/s", what: "scored live by the AML monitor", source: `${gh}/aml-scheme-detection` },
-    { value: "84.5", unit: "%", what: "of top-100 daily AML alerts are real laundering", source: `${gh}/aml-scheme-detection` },
-    { value: "30/30", unit: "", what: "trading decisions verified on Ethereum", source: "https://chainproof.zenishborad.me" },
-    { value: "147,000", unit: "+ tx", what: "Bitcoin transactions from my own node", source: `${gh}/DeFi-Blockchain-Analytics/tree/main/bitcoin-text-to-sql` },
-    { value: "194", unit: "tests", what: "running in CI across four repos", source: `${gh}?tab=repositories` },
-  ],
+    {
+      value: "84.5", unit: "%", what: "of the top 100 AML alerts a day are real laundering",
+      context: "IBM HI-Small test days Sep 7–10, unseen in training · 82–87% daily",
+      source: proof.amlResults, proofLabel: "README results",
+    },
+    {
+      value: "150,535", unit: "payments/s", what: "scored by the live AML monitor",
+      context: "1.83M test-day payments in 12.1 s, file read included",
+      source: proof.amlMonitor, proofLabel: "benchmark record",
+    },
+    {
+      value: "30/30", unit: "", what: "trading decisions verified on Ethereum",
+      context: "Hash and signature of each, re-checked live against Sepolia",
+      source: proof.chainproofVerify, proofLabel: "live verifier",
+    },
+    {
+      value: "147,000", unit: "+ tx", what: "Bitcoin transactions from my own node",
+      context: "65 mainnet blocks, synced over RPC into SQLite",
+      source: proof.btcDataset, proofLabel: "live dataset",
+    },
+    {
+      value: String(testTotal), unit: "tests", what: "passing in CI across four repos",
+      context: "Latest green run on main",
+      runs: testRuns,
+    },
+  ] as LedgerRow[],
 
   aboutMe: [
     "I'm a backend engineer focused on reliable, auditable financial software, doing an MS in Information Systems at Northeastern University.",
@@ -91,12 +152,13 @@ export const siteConfig = {
         "Beats the published model on real Bitcoin data (Elliptic, F1 0.825 vs 0.788)",
       ],
       metrics: [
-        { value: "150,535", label: "payments a second" },
-        { value: "84.5%", label: "top-alert precision" },
-        { value: "112", label: "tests in CI" },
+        { value: "150,535", label: "payments a second, live monitor", note: "1.83M payments in 12.1 s, file read included; 2.8 µs median, 4.2 µs p99", proof: proof.amlMonitor },
+        { value: "84.5%", label: "precision, top 100 alerts a day", note: "HI-Small test days Sep 7–10, unseen in training", proof: proof.amlResults },
+        { value: "113", label: "tests in CI", proof: run("AML") },
       ],
       tags: ["fintech", "ml"],
       image: "/projects/aml.jpg",
+      imageCaption: "Live replay of all four test days at a fixed threshold: 284 alerts, 82.7% labelled laundering",
       code: `${gh}/aml-scheme-detection`,
       ci: ci("aml-scheme-detection"),
       skills: ["Scala", "Apache Spark", "Akka Streams", "Akka HTTP", "ScalaTest"],
@@ -115,9 +177,9 @@ export const siteConfig = {
         "Runs live as a BTC/ETH/SOL paper-trading bot on Coinbase prices: four indicators vote, with stop-loss and take-profit",
       ],
       metrics: [
-        { value: "30/30", label: "decisions verified" },
-        { value: "37", label: "tests in CI" },
-        { value: "#9896", label: "ERC-8004 agent" },
+        { value: "30/30", label: "decisions verified", note: "Hash and signature, on Sepolia", proof: proof.chainproofReadme },
+        { value: "37", label: "tests in CI", proof: run("ChainProof") },
+        { value: "#9896", label: "ERC-8004 agent", proof: proof.chainproofAgent },
       ],
       tags: ["blockchain", "fintech", "live"],
       image: "/projects/chainproof.jpg",
@@ -139,9 +201,9 @@ export const siteConfig = {
         "Read-only by design: SQLite authorizer, time and row limits, rate limiting",
       ],
       metrics: [
-        { value: "147,000+", label: "transactions" },
-        { value: "9 of 12", label: "benchmark answers right" },
-        { value: "28", label: "tests in CI" },
+        { value: "147,000+", label: "transactions", note: "65 mainnet blocks", proof: proof.btcDataset },
+        { value: "9 of 12", label: "benchmark answers right", note: "Exact-match grading", proof: proof.btcAccuracy },
+        { value: "28", label: "tests in CI", proof: run("Text-to-SQL") },
       ],
       tags: ["blockchain", "ml", "live"],
       image: "/projects/bitcoin.jpg",
@@ -162,9 +224,9 @@ export const siteConfig = {
         "Streamlit risk calculator prices a single loan live",
       ],
       metrics: [
-        { value: "8 of 200", label: "features kept for PD" },
-        { value: "0.570", label: "test R² for PD" },
-        { value: "17", label: "tests in CI" },
+        { value: "8 of 200", label: "features kept for PD", proof: proof.creditlensResults },
+        { value: "0.570", label: "test R² for PD", proof: proof.creditlensResults },
+        { value: "17", label: "tests in CI", proof: run("CreditLens") },
       ],
       tags: ["fintech", "ml"],
       image: "/projects/creditlens.jpg",
@@ -183,9 +245,9 @@ export const siteConfig = {
         "The interface reads the pool without a wallet and previews trades on the curve",
       ],
       metrics: [
-        { value: "100%", label: "test coverage" },
-        { value: "0.30%", label: "swap fee" },
-        { value: "x·y=k", label: "pricing curve" },
+        { value: "100%", label: "test coverage", note: "Lines and branches, Hardhat", proof: proof.ammReadme },
+        { value: "0.30%", label: "swap fee", proof: `${proof.ammContract}#L38-L40` },
+        { value: "x·y=k", label: "pricing curve", proof: `${proof.ammContract}#L148` },
       ],
       tags: ["blockchain", "live"],
       image: "/projects/simpleamm.jpg",

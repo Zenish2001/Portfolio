@@ -30,9 +30,13 @@ const pad = (n: number) => String(n).padStart(2, "0");
       </div>
     </div>
     <p class="explain reveal">
-      Each project is a block. Its SHA-256 hash covers the text you read below plus the previous block's hash,
-      the same idea as my <a href="#block-chainproof">ChainProof</a> audit trail. Your browser has just recomputed every hash.
-      Press <b>Try tampering</b> to change one number and watch the chain break.
+      <b>In plain terms:</b> each card below carries a fingerprint of its own text, and your browser has just recomputed it.
+      If anyone changed a figure, the fingerprint would stop matching and the card would turn red.
+      Press <b>Try tampering</b> to see it happen.
+    </p>
+    <p class="explain small reveal">
+      The fingerprint is a SHA-256 hash of the card's text plus the previous card's hash, so the cards form a chain,
+      the same idea as my <a href="#block-chainproof">ChainProof</a> audit trail. Each figure's <b>Proof</b> link opens the result, record or CI run behind it.
     </p>
 
     <nav class="pindex" aria-label="Jump to a project">
@@ -70,13 +74,27 @@ const pad = (n: number) => String(n).padStart(2, "0");
                   <p class="desc" data-h={n++}>{p.description}</p>
 
                   <dl class="metrics">
-                    {p.metrics.map((m, k) => (
-                      <div class="m">
-                        <dt class="sr-only">{m.label}</dt>
-                        <dd class="mv mono" data-h={1 + 1 + p.highlights.length + k * 2} data-metric={`${p.slug}-${k}`}>{m.value}</dd>
-                        <dd class="ml" data-h={1 + 1 + p.highlights.length + k * 2 + 1}>{m.label}</dd>
-                      </div>
-                    ))}
+                    {p.metrics.map((m, k) => {
+                      const base = 2 + p.highlights.length;
+                      // Notes come after every value and label, in metric order (see lib/chain.ts).
+                      const noteIdx = base + p.metrics.length * 2 + p.metrics.slice(0, k).filter((x) => x.note).length;
+                      return (
+                        <div class="m">
+                          <dt class="sr-only">{m.label}</dt>
+                          <dd class="mv mono" data-h={base + k * 2} data-metric={`${p.slug}-${k}`}>{m.value}</dd>
+                          <dd class="ml" data-h={base + k * 2 + 1}>{m.label}</dd>
+                          {m.note && <dd class="mn" data-h={noteIdx}>{m.note}</dd>}
+                          {m.proof && (
+                            <dd class="mp">
+                              <a href={m.proof} target="_blank" rel="noopener">
+                                Proof<span class="sr-only">: {m.value} {m.label} (opens in a new tab)</span>
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
+                              </a>
+                            </dd>
+                          )}
+                        </div>
+                      );
+                    })}
                   </dl>
 
                   <ul class="hl">
@@ -112,6 +130,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
 
                 <a class="shot" href={p.link || p.code} target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
                   <img src={p.image} alt="" loading="lazy" decoding="async" width="1400" height="875" />
+                  {p.imageCaption && <span class="cap mono">Screenshot: {p.imageCaption}</span>}
                 </a>
               </div>
             </article>
@@ -148,7 +167,8 @@ const pad = (n: number) => String(n).padStart(2, "0");
   .status[data-state="bad"] .ico { background: var(--bad); }
   [data-tamper][aria-pressed="true"] { background: var(--bad); border-color: var(--bad); color: var(--paper); }
 
-  .explain { margin-top: 18px; max-width: 70ch; font-size: 14.5px; line-height: 1.6; color: var(--ink-3); }
+  .explain { margin-top: 18px; max-width: 70ch; font-size: 14.5px; line-height: 1.6; color: var(--ink-2); }
+  .explain.small { margin-top: 8px; font-size: 13.5px; color: var(--ink-3); }
   .explain a { color: var(--ink-2); text-underline-offset: 3px; }
   .explain b { color: var(--ink-2); font-weight: 600; }
 
@@ -256,6 +276,15 @@ const pad = (n: number) => String(n).padStart(2, "0");
   .mv { margin: 0; font-size: clamp(19px, 2vw, 25px); font-weight: 600; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
   .mv.tampered { color: var(--bad); text-decoration: underline wavy; text-underline-offset: 4px; }
   .ml { margin: 2px 0 0; font-size: 12.5px; color: var(--ink-3); line-height: 1.35; }
+  .mn { margin: 4px 0 0; font-size: 11.5px; color: var(--ink-3); line-height: 1.35; }
+  .mp { margin: 6px 0 0; }
+  .mp a {
+    display: inline-flex; align-items: center; gap: 3px; min-height: 24px;
+    font-family: var(--font-mono); font-size: 11.5px; color: var(--accent);
+    text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent); text-underline-offset: 3px;
+  }
+  .mp a:hover { text-decoration-color: currentColor; }
+  .mp svg { width: 12px; height: 12px; }
 
   .hl { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 8px; }
   .hl li { position: relative; padding-left: 20px; font-size: 14.5px; line-height: 1.5; color: var(--ink-2); }
@@ -269,12 +298,19 @@ const pad = (n: number) => String(n).padStart(2, "0");
   .shot { display: block; position: relative; border-left: 1px solid var(--rule-strong); background: var(--paper-2); overflow: hidden; }
   .shot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top left; transition: transform 0.5s ease; }
   .card:hover .shot img { transform: scale(1.025); }
+  .cap {
+    position: absolute; left: 0; right: 0; bottom: 0; padding: 8px 12px;
+    font-size: 11px; line-height: 1.4; color: var(--ink-2);
+    background: color-mix(in srgb, var(--card) 92%, transparent); border-top: 1px solid var(--rule);
+  }
 
   .empty { margin-top: 24px; color: var(--ink-3); }
 
   @media (max-width: 900px) {
     .body { grid-template-columns: 1fr; }
-    .shot { order: -1; border-left: 0; border-bottom: 1px solid var(--rule-strong); aspect-ratio: 16 / 9; }
+    .shot { order: -1; border-left: 0; border-bottom: 1px solid var(--rule-strong); }
+    .shot img { position: static; display: block; height: auto; aspect-ratio: 16 / 9; }
+    .cap { position: static; display: block; }
   }
   @media (max-width: 560px) {
     .status { width: 100%; font-size: 11.5px; }
@@ -283,8 +319,10 @@ const pad = (n: number) => String(n).padStart(2, "0");
     .block { scroll-margin-top: 124px; }
     .block { grid-template-columns: 30px minmax(0, 1fr); gap: 0 10px; }
     .node { width: 28px; height: 28px; font-size: 10.5px; }
-    .metrics { grid-template-columns: 1fr 1fr 1fr; }
-    .m + .m { padding-left: 10px; }
+    .metrics { grid-template-columns: 1fr; }
+    .m { display: grid; grid-template-columns: 7.5em minmax(0, 1fr); column-gap: 12px; padding: 10px 0; }
+    .m + .m { padding-left: 0; border-left: 0; border-top: 1px solid var(--rule); }
+    .m .mv { grid-row: span 4; }
     .hashbar .arrow, .hashbar .hb-item:first-child { display: none; }
   }
 </style>
