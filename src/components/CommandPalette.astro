@@ -10,6 +10,7 @@ const items: Item[] = [
   ...c.projects.flatMap((p) => [
     { group: "Projects", label: p.name, hint: "jump", href: `#block-${p.slug}` },
     ...(p.link ? [{ group: "Projects", label: `${p.name}: live demo`, hint: "open", href: p.link, external: true }] : []),
+    ...(p.extraLinks ?? []).map((x) => ({ group: "Projects", label: `${p.name}: ${x.label.toLowerCase()}`, hint: "open", href: x.url, external: true })),
     { group: "Projects", label: `${p.name}: code`, hint: "GitHub", href: p.code, external: true },
   ]),
   { group: "Actions", label: "Copy email address", hint: c.social.email, action: "copy" },

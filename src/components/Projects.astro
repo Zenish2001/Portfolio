@@ -92,6 +92,12 @@ const pad = (n: number) => String(n).padStart(2, "0");
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
                       </a>
                     )}
+                    {p.extraLinks?.map((x) => (
+                      <a class="btn small" href={x.url} target="_blank" rel="noopener">
+                        {x.label}
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
+                      </a>
+                    ))}
                     <a class="btn small" href={p.code} target="_blank" rel="noopener">
                       Code
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>

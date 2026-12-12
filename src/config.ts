@@ -12,6 +12,8 @@ export type Project = {
   tags: Tag[];
   image: string;
   link?: string;
+  /** More live links, e.g. a second app inside the same project */
+  extraLinks?: { label: string; url: string }[];
   code: string;
   ci?: { badge: string; url: string };
   skills: string[];
@@ -110,6 +112,7 @@ export const siteConfig = {
         "The dashboard re-verifies all 30 records in your browser",
         "ERC-8004 agent, with a Validation Registry I wrote because the official deployments have none",
         "Foundry fuzz tests against forked Sepolia; browser and Python hash decisions identically",
+        "Runs live as a BTC/ETH/SOL paper-trading bot on Coinbase prices: four indicators vote, with stop-loss and take-profit",
       ],
       metrics: [
         { value: "30/30", label: "decisions verified" },
@@ -119,9 +122,10 @@ export const siteConfig = {
       tags: ["blockchain", "fintech", "live"],
       image: "/projects/chainproof.jpg",
       link: "https://chainproof.zenishborad.me",
+      extraLinks: [{ label: "Live bot", url: "https://bot.zenishborad.me" }],
       code: `${gh}/ChainProof`,
       ci: ci("ChainProof"),
-      skills: ["Solidity", "Foundry", "Python", "Web3.py", "ethers.js"],
+      skills: ["Solidity", "Foundry", "Python", "Web3.py", "ethers.js", "Docker", "AWS EC2"],
     },
     {
       slug: "bitcoin",
@@ -167,29 +171,6 @@ export const siteConfig = {
       code: `${gh}/CreditLens`,
       ci: ci("CreditLens"),
       skills: ["Python", "scikit-learn", "XGBoost", "SHAP", "Streamlit"],
-    },
-    {
-      slug: "bot",
-      name: "Paper-Trading Bot",
-      period: "2026",
-      description:
-        "ChainProof's strategy trading BTC, ETH and SOL live on Coinbase prices with $10,000 of pretend money.",
-      highlights: [
-        "Four indicators vote on each trade, with stop-loss, take-profit and fees",
-        "Live prices, candlestick charts and a log of every decision",
-        "Interactive backtest compared against buy-and-hold",
-      ],
-      metrics: [
-        { value: "$10,000", label: "paper capital" },
-        { value: "3", label: "coins traded live" },
-        { value: "4", label: "indicators voting" },
-      ],
-      tags: ["fintech", "live"],
-      image: "/projects/trading-bot.jpg",
-      link: "https://bot.zenishborad.me",
-      code: `${gh}/ChainProof/tree/main/trading-bot`,
-      ci: ci("ChainProof"),
-      skills: ["Python", "pandas", "Flask", "SQLite", "Docker", "AWS EC2"],
     },
     {
       slug: "amm",
