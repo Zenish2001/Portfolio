@@ -150,6 +150,7 @@ export const siteConfig = {
         "Live Akka monitor at 2.8 µs a decision, with features identical to Spark's",
         "Finds as much laundering as hand-written rules with 64–96% fewer analyst hours",
         "Beats the published model on real Bitcoin data (Elliptic, F1 0.825 vs 0.788)",
+        "Four-view analyst console: live monitor, alert evidence, case networks and measured results",
       ],
       metrics: [
         { value: "150,535", label: "payments a second, live monitor", note: "1.83M payments in 12.1 s, file read included; 2.8 µs median, 4.2 µs p99", proof: proof.amlMonitor },
