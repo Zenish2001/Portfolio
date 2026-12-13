@@ -54,16 +54,16 @@ export const proof = {
   chainproofReadme: `${gh}/ChainProof/blob/e4643492364f8ee1676756ff5a72aff7180b0399/README.md#check-it-yourself`,
   chainproofAgent: `${gh}/ChainProof/blob/e4643492364f8ee1676756ff5a72aff7180b0399/README.md#erc-8004`,
   btcDataset: "https://btc.zenishborad.me/#dataset",
-  btcAccuracy: `${gh}/DeFi-Blockchain-Analytics/blob/cbe9b649dee05e0e43a0d02f41b8b1a75af5a6f5/bitcoin-text-to-sql/README.md#accuracy`,
-  ammReadme: `${gh}/DeFi-Blockchain-Analytics/blob/cbe9b649dee05e0e43a0d02f41b8b1a75af5a6f5/README.md#simpleamm`,
-  ammContract: `${gh}/DeFi-Blockchain-Analytics/blob/cbe9b649dee05e0e43a0d02f41b8b1a75af5a6f5/simple-amm/contracts/SimpleAMM.sol`,
+  btcAccuracy: `${gh}/DeFi-Blockchain-Analytics/blob/490ce810ca1389b44d7cc468a987454f3eab5484/bitcoin-text-to-sql/README.md#accuracy`,
+  ammReadme: `${gh}/DeFi-Blockchain-Analytics/blob/490ce810ca1389b44d7cc468a987454f3eab5484/README.md#simpleamm`,
+  ammContract: `${gh}/DeFi-Blockchain-Analytics/blob/490ce810ca1389b44d7cc468a987454f3eab5484/simple-amm/contracts/SimpleAMM.sol`,
   creditlensResults: `${gh}/CreditLens/blob/47482cc2564ff779a97072a6246eac90817d89d2/README.md#key-results`,
 };
 // Green CI runs with their test totals, read from each run's log.
 export const testRuns = [
   { repo: "AML", tests: 113, url: `${aml}/actions/runs/48956225178` },
   { repo: "ChainProof", tests: 37, url: `${gh}/ChainProof/actions/runs/48926959047` },
-  { repo: "Text-to-SQL", tests: 28, url: `${gh}/DeFi-Blockchain-Analytics/actions/runs/48744542082` },
+  { repo: "Text-to-SQL", tests: 28, url: `${gh}/DeFi-Blockchain-Analytics/actions/runs/49076459649` },
   { repo: "CreditLens", tests: 17, url: `${gh}/CreditLens/actions/runs/48745018120` },
 ];
 const testTotal = testRuns.reduce((n, r) => n + r.tests, 0);
