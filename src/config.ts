@@ -183,6 +183,7 @@ export const siteConfig = {
       ],
       tags: ["blockchain", "fintech", "live"],
       image: "/projects/chainproof.jpg",
+      imageCaption: "All 30 decisions re-checked in the browser against Sepolia, in about a second",
       link: "https://chainproof.zenishborad.me",
       extraLinks: [{ label: "Live bot", url: "https://bot.zenishborad.me" }],
       code: `${gh}/ChainProof`,
