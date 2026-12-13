@@ -46,6 +46,8 @@ const gh = "https://github.com/Zenish2001";
 // Pinned evidence: commits and green CI runs on main, checked 2026-12-12.
 const aml = `${gh}/aml-scheme-detection`;
 const amlAt = `${aml}/blob/9189c6a69af319659133f807c145b93d78e3180c`;
+const medsignal = "https://github.com/snithinbabunaidu/MedSignal";
+const medsignalAt = `${medsignal}/blob/1ddbe39ae8e1f12215df0beb0cd1133b41e40b94`;
 export const proof = {
   amlResults: `${amlAt}/README.md#headline-results-hi-small-test-days-sep-710-never-seen-in-training`,
   amlMonitor: `${amlAt}/docs/decisions.md#39-the-live-monitor-akka-streams-and-one-actor`,
@@ -58,6 +60,9 @@ export const proof = {
   ammReadme: `${gh}/DeFi-Blockchain-Analytics/blob/490ce810ca1389b44d7cc468a987454f3eab5484/README.md#simpleamm`,
   ammContract: `${gh}/DeFi-Blockchain-Analytics/blob/490ce810ca1389b44d7cc468a987454f3eab5484/simple-amm/contracts/SimpleAMM.sol`,
   creditlensResults: `${gh}/CreditLens/blob/47482cc2564ff779a97072a6246eac90817d89d2/README.md#key-results`,
+  medsignalLatency: `${medsignalAt}/docs/results/A5.md`,
+  medsignalLabels: `${medsignalAt}/docs/results/I4.md`,
+  medsignalTrace: `${medsignalAt}/docs/results/L5.md`,
 };
 // Green CI runs with their test totals, read from each run's log.
 export const testRuns = [
@@ -190,6 +195,29 @@ export const siteConfig = {
       code: `${gh}/ChainProof`,
       ci: ci("ChainProof"),
       skills: ["Solidity", "Foundry", "Python", "Web3.py", "ethers.js", "Docker", "AWS EC2"],
+    },
+    {
+      slug: "medsignal",
+      name: "MedSignal",
+      period: "Nov – Dec 2026",
+      description:
+        "A medication safety monitor over FDA data. It flags adverse events a drug's label doesn't mention, tracks recalls and shows what changed since the last run.",
+      highlights: [
+        "Built the drug-label pipeline: 11,503 FDA label versions (2.9 GB of XML) downloaded and parsed in Scala 3",
+        "Built a label reader that matches 73,911 reaction terms with a longest-match trie and negation rules",
+        "Built the http4s API, the first web pages, the recall feed and the change feed",
+      ],
+      metrics: [
+        { value: "100%", label: "of page requests under 1\u00a0s", note: "4,800 requests on the real database; p95 70 ms", proof: proof.medsignalLatency },
+        { value: "11,503", label: "FDA label versions parsed", note: "2.9 GB of SPL XML from DailyMed", proof: proof.medsignalLabels },
+        { value: "159,788", label: "signals linked to evidence", note: "100% traceable to a label passage or the sections searched", proof: proof.medsignalTrace },
+      ],
+      tags: ["ml"],
+      image: "/projects/medsignal.jpg",
+      imageCaption: "The Today page: 152 drugs monitored, 159,788 signals",
+      code: medsignal,
+      ci: { badge: `${medsignal}/actions/workflows/ci.yml/badge.svg?branch=main`, url: `${medsignal}/actions/workflows/ci.yml` },
+      skills: ["Scala 3", "http4s", "doobie", "PostgreSQL", "Apache Spark", "XML parsing"],
     },
     {
       slug: "bitcoin",
