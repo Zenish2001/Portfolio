@@ -144,7 +144,7 @@ export const siteConfig = {
       period: "Nov 2026 – now",
       description:
         "Live anti-money-laundering monitoring in Scala. It finds laundering schemes in millions of bank payments, explains every alert and groups alerts into SAR-style cases.",
-      note: "Two-person team project",
+      note: "Solo project",
       highlights: [
         "Spark pipeline over 5.08M transactions with 34 behaviour and graph features",
         "Live Akka monitor at 2.8 µs a decision, with features identical to Spark's",
