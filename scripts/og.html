@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<!--
+  Link-preview image (public/og.png, 1200×630). Keep its figures in step with
+  the ledger in src/config.ts. To render it:
+
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless \
+    --hide-scrollbars --window-size=1200,630 --virtual-time-budget=5000 \
+    --screenshot=public/og.png scripts/og.html
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=block" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1200px; height: 630px; overflow: hidden; }
+  body {
+    background: #f3efe6; color: #15130f;
+    font-family: "Geist", system-ui, sans-serif;
+    display: grid; grid-template-columns: 1fr 330px; gap: 76px;
+    padding: 64px 72px 52px; align-items: center;
+  }
+  .mono { font-family: "Geist Mono", ui-monospace, monospace; }
+  .left { align-self: stretch; display: flex; flex-direction: column; }
+  .eyebrow { display: flex; align-items: center; gap: 14px; font-size: 18px; letter-spacing: 0.06em; color: #3d3a33; }
+  .mark { width: 44px; height: 44px; border: 1.5px solid #15130f; border-radius: 50%; display: grid; place-items: center; font-size: 14px; font-weight: 600; letter-spacing: 0.02em; color: #15130f; }
+  h1 { margin-top: 44px; font-size: 92px; line-height: 0.97; letter-spacing: -0.05em; font-weight: 600; }
+  h1 em { font-style: normal; color: #1f3a8a; position: relative; }
+  h1 em::after { content: ""; position: absolute; left: 0.02em; right: 0.02em; bottom: 0.06em; height: 0.06em; background: currentColor; border-radius: 0.03em; }
+  .lede { margin-top: 34px; font-size: 25px; line-height: 1.4; color: #3d3a33; max-width: 640px; }
+  .url { margin-top: auto; font-size: 19px; color: #1f3a8a; }
+  .ledger { background: #fbf9f4; border: 1.5px solid #15130f; border-radius: 3px; box-shadow: 9px 9px 0 #15130f; }
+  .head { padding: 13px 20px; border-bottom: 1px solid #d8d1c1; font-size: 13px; letter-spacing: 0.12em; color: #3d3a33; }
+  .row { padding: 20px 20px 18px; }
+  .row + .row { border-top: 1px solid #d8d1c1; }
+  .val { font-size: 35px; font-weight: 500; letter-spacing: -0.02em; }
+  .what { margin-top: 6px; font-size: 15px; color: #3d3a33; }
+</style>
+</head>
+<body>
+  <div class="left">
+    <p class="eyebrow mono"><span class="mark mono">ZB</span>ZENISH BORAD · BACKEND SOFTWARE ENGINEER</p>
+    <h1>Software you can <em>check</em>, not just trust.</h1>
+    <p class="lede">Fintech systems that show their work: AML monitoring, credit risk, on-chain audit trails.</p>
+    <p class="url mono">zenishborad.me</p>
+  </div>
+  <div class="ledger">
+    <div class="head mono">LEDGER</div>
+    <div class="row"><div class="val mono">150,535</div><div class="what">payments/s scored live</div></div>
+    <div class="row"><div class="val mono">30/30</div><div class="what">decisions verified on Ethereum</div></div>
+    <div class="row"><div class="val mono">195</div><div class="what">tests in CI across four repos</div></div>
+  </div>
+</body>
+</html>
