@@ -61,6 +61,8 @@ const person = {
         if (t !== "dark" && t !== "light") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
         document.documentElement.dataset.theme = t;
         document.documentElement.classList.add("js");
+        // Fallback: if the reveal script below never runs, show everything.
+        window.__reveal = setTimeout(function () { document.documentElement.classList.remove("js"); }, 3000);
       })();
     </script>
     <script type="application/ld+json" set:html={JSON.stringify(person)} />
@@ -78,7 +80,7 @@ const person = {
     <CommandPalette />
 
     <script>
-      // Reveal sections as they scroll into view.
+      // Reveal sections as they scroll into view. The fallback is cancelled only once this has worked.
       const io = new IntersectionObserver(
         (entries) => entries.forEach((e) => {
           if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
@@ -86,6 +88,7 @@ const person = {
         { rootMargin: "0px 0px -8% 0px" },
       );
       document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
+      clearTimeout((window as unknown as { __reveal?: number }).__reveal);
     </script>
   </body>
 </html>

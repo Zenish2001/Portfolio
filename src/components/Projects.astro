@@ -43,7 +43,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
       <ol>
         {chain.map(({ project: p }, i) => (
           <li data-for={p.slug}>
-            <a href={`#block-${p.slug}`}><span class="pn mono">{pad(i + 1)}</span>{p.name}</a>
+            <a href={`#block-${p.slug}`}><span class="pn mono">{pad(i + 1)}</span>{p.name}<span class="flag" aria-hidden="true">✗</span><span class="sr-only flag-sr">, fails verification</span></a>
           </li>
         ))}
       </ol>
@@ -86,7 +86,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
                           {m.note && <dd class="mn" data-h={noteIdx}>{m.note}</dd>}
                           {m.proof && (
                             <dd class="mp">
-                              <a href={m.proof} target="_blank" rel="noopener">
+                              <a class="proof" href={m.proof} target="_blank" rel="noopener">
                                 Proof<span class="sr-only">: {m.value} {m.label} (opens in a new tab)</span>
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
                               </a>
@@ -160,16 +160,18 @@ const pad = (n: number) => String(n).padStart(2, "0");
     min-height: 34px; padding: 6px 12px; border-radius: 999px;
     font-size: 12.5px; border: 1px solid var(--rule-strong); color: var(--ink-2);
   }
-  .status .ico { width: 8px; height: 8px; border-radius: 50%; background: var(--ink-3); }
-  .status[data-state="ok"] { color: var(--ok); background: var(--ok-bg); border-color: transparent; }
-  .status[data-state="ok"] .ico { background: var(--ok); }
-  .status[data-state="bad"] { color: var(--bad); background: var(--bad-bg); border-color: transparent; }
-  .status[data-state="bad"] .ico { background: var(--bad); }
+  /* State is told three ways: the words, an icon, and colour */
+  .status .ico { font-weight: 700; line-height: 1; }
+  .status[data-state="pending"] .ico::before { content: "○"; }
+  .status[data-state="ok"] { color: var(--ok); background: var(--ok-bg); border-color: color-mix(in srgb, var(--ok) 35%, transparent); }
+  .status[data-state="ok"] .ico::before { content: "✓"; }
+  .status[data-state="bad"] { color: var(--bad); background: var(--bad-bg); border-color: color-mix(in srgb, var(--bad) 35%, transparent); }
+  .status[data-state="bad"] .ico::before { content: "✗"; }
   [data-tamper][aria-pressed="true"] { background: var(--bad); border-color: var(--bad); color: var(--paper); }
 
   .explain { margin-top: 18px; max-width: 70ch; font-size: 14.5px; line-height: 1.6; color: var(--ink-2); }
   .explain.small { margin-top: 8px; font-size: 13.5px; color: var(--ink-3); }
-  .explain a { color: var(--ink-2); text-underline-offset: 3px; }
+  .explain a { color: var(--accent); text-underline-offset: 3px; }
   .explain b { color: var(--ink-2); font-weight: 600; }
 
   /* Sticky project index: shows which block you are reading */
@@ -184,6 +186,8 @@ const pad = (n: number) => String(n).padStart(2, "0");
   .pindex ol {
     list-style: none; margin: 0; padding: 0;
     display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none;
+    /* Room for the focus ring, which the scroll container would otherwise clip */
+    padding: 5px 4px; margin: -5px -4px;
   }
   .pindex.overflow ol {
     mask-image: linear-gradient(to right, transparent, #000 20px, #000 calc(100% - 20px), transparent);
@@ -204,6 +208,8 @@ const pad = (n: number) => String(n).padStart(2, "0");
   .pindex li.bad a { color: var(--bad); }
   .pindex li.bad .pn { color: var(--bad); }
   .pindex li.bad.current a { background: var(--bad-bg); }
+  .flag { font-weight: 700; margin-left: -2px; }
+  .pindex li:not(.bad) .flag, .pindex li:not(.bad) .flag-sr { display: none; }
 
   .chain { list-style: none; margin: 32px 0 0; padding: 0; }
   .block { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 0 20px; scroll-margin-top: 136px; }
@@ -278,12 +284,8 @@ const pad = (n: number) => String(n).padStart(2, "0");
   .ml { margin: 2px 0 0; font-size: 12.5px; color: var(--ink-3); line-height: 1.35; }
   .mn { margin: 4px 0 0; font-size: 11.5px; color: var(--ink-3); line-height: 1.35; }
   .mp { margin: 6px 0 0; }
-  .mp a {
-    display: inline-flex; align-items: center; gap: 3px; min-height: 24px;
-    font-family: var(--font-mono); font-size: 11.5px; color: var(--accent);
-    text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent); text-underline-offset: 3px;
-  }
-  .mp a:hover { text-decoration-color: currentColor; }
+  /* Colours and underline come from the shared .proof class */
+  .mp a { display: inline-flex; align-items: center; gap: 3px; min-height: 24px; font-family: var(--font-mono); font-size: 11.5px; }
   .mp svg { width: 12px; height: 12px; }
 
   .hl { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 8px; }
@@ -292,7 +294,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
 
   .skills { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 6px; }
   .actions { margin-top: 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-  .ci { display: inline-flex; margin-left: 4px; }
+  .ci { display: inline-flex; align-items: center; min-height: 24px; margin-left: 4px; }
   .ci img { height: 20px; width: auto; }
 
   .shot { display: block; position: relative; border-left: 1px solid var(--rule-strong); background: var(--paper-2); overflow: hidden; }

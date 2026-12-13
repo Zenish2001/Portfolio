@@ -33,7 +33,9 @@ const countable = (v: string) => /^[\d,.]+$/.test(v);
       </span>
     </div>
     <p class="where mono">
-      <a href={`mailto:${c.social.email}`}>{c.social.email}</a><span aria-hidden="true"> · </span><span>{c.location}</span><span aria-hidden="true"> · </span><span>{c.study}</span>
+      <span class="seg"><a href={`mailto:${c.social.email}`}>{c.social.email}</a><span aria-hidden="true">&nbsp;·</span></span>
+      <span class="seg">{c.location}<span aria-hidden="true">&nbsp;·</span></span>
+      <span>{c.study}</span>
     </p>
   </div>
 
@@ -48,7 +50,7 @@ const countable = (v: string) => /^[\d,.]+$/.test(v);
           <>
             <span class="idx mono" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
             <span class="fig">
-              <span class="val mono" data-count={countable(row.value) ? row.value : undefined}>{row.value}</span>
+              <span class="val mono" data-count={countable(row.value) ? row.value : undefined} style={`--w: ${row.value.length}ch`}>{row.value}</span>
               {row.unit && <span class="unit mono">{row.unit}</span>}
             </span>
             <span class="what">{row.what}</span>
@@ -72,7 +74,7 @@ const countable = (v: string) => /^[\d,.]+$/.test(v);
                 <span class="ctx">
                   <span class="runs">
                     {row.runs?.map((r) => (
-                      <a class="mono" href={r.url} target="_blank" rel="noopener">
+                      <a class="run mono" href={r.url} target="_blank" rel="noopener">
                         {r.repo} {r.tests}<span class="sr-only"> tests, green CI run (opens in a new tab)</span>
                       </a>
                     ))}
@@ -143,6 +145,7 @@ const countable = (v: string) => /^[\d,.]+$/.test(v);
   .icon-link svg { width: 19px; height: 19px; }
   .where { margin-top: 22px; font-size: 12px; line-height: 1.7; color: var(--ink-3); }
   .where a { color: var(--ink-2); text-underline-offset: 3px; }
+  .where .seg { white-space: nowrap; }
   .where a:hover { color: var(--accent); }
   .btn svg { width: 16px; height: 16px; }
 
@@ -181,24 +184,34 @@ const countable = (v: string) => /^[\d,.]+$/.test(v);
   a.row:hover { background: var(--paper-2); }
   .idx { grid-area: idx; font-size: 11px; color: var(--ink-3); padding-top: 9px; }
   .fig { grid-area: fig; display: flex; align-items: baseline; gap: 6px; min-width: 0; }
-  .val { font-size: clamp(24px, 2.6vw, 30px); font-weight: 600; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  /* Reserve the final width so the unit doesn't move while the figure counts up */
+  .val { display: inline-block; min-width: var(--w); text-align: right; font-size: clamp(24px, 2.6vw, 30px); font-weight: 600; letter-spacing: -0.03em; }
   .unit { font-size: 13px; color: var(--ink-2); }
   .what { grid-area: what; font-size: 13.5px; color: var(--ink); margin-top: 2px; }
   .ctx { grid-area: ctx; font-size: 12px; line-height: 1.45; color: var(--ink-3); margin-top: 3px; }
+  /* The proof label is the row's link text: same states as every .proof link */
   .go {
     grid-area: go; align-self: center; display: inline-flex; align-items: center; gap: 4px;
-    font-size: 11px; color: var(--accent); white-space: nowrap;
+    font-size: 11.5px; color: var(--accent); white-space: nowrap;
+    text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px;
+    text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
   }
+  a.row:visited .go { color: var(--visited); }
+  a.row:hover .go, a.row:focus-visible .go { text-decoration-color: currentColor; text-decoration-thickness: 2px; }
   .go svg { width: 13px; height: 13px; transition: transform 0.15s ease; }
   a.row:hover .go svg { transform: translate(2px, -2px); }
-  div.row .go { color: var(--ink-3); }
+  /* Ring inside the row, so the ledger's edge can't clip it */
+  a.row:focus-visible { outline-offset: -3px; border-radius: 2px; background: var(--paper-2); }
+  div.row .go { color: var(--ink-3); text-decoration: none; }
   .runs { display: flex; flex-wrap: wrap; gap: 4px 6px; margin-top: 3px; }
-  .runs a {
-    display: inline-flex; align-items: center; min-height: 24px; padding: 0 7px;
+  .run {
+    display: inline-flex; align-items: center; min-height: 26px; padding: 0 8px;
     border: 1px solid var(--rule-strong); border-radius: 999px;
     font-size: 11.5px; color: var(--accent); text-decoration: none;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
   }
-  .runs a:hover { border-color: var(--accent); background: var(--accent-soft); }
+  .run:visited { color: var(--visited); }
+  .run:hover, .run:focus-visible { border-color: currentColor; background: var(--accent-soft); }
 
   @media (min-width: 921px) {
     /* Centre the intro beside the taller ledger */
