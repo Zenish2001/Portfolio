@@ -43,9 +43,9 @@ export const tagLabels: Record<Tag, string> = {
 };
 
 const gh = "https://github.com/Zenish2001";
-// Pinned evidence: commits and green CI runs on main, checked 2026-12-17.
+// Pinned evidence: commits and green CI runs on main, checked 2026-12-23.
 const aml = `${gh}/aml-scheme-detection`;
-const amlAt = `${aml}/blob/f6a271c670cf461a9ab51902366bffa5effcc5c3`;
+const amlAt = `${aml}/blob/40b1e15b447c4dccf5cc1a0ae9468d05be744d76`;
 const medsignal = "https://github.com/snithinbabunaidu/MedSignal";
 const medsignalAt = `${medsignal}/blob/1ddbe39ae8e1f12215df0beb0cd1133b41e40b94`;
 export const proof = {
@@ -66,7 +66,7 @@ export const proof = {
 };
 // Green CI runs with their test totals, read from each run's log.
 export const testRuns = [
-  { repo: "AML", tests: 155, url: `${aml}/actions/runs/49999855332` },
+  { repo: "AML", tests: 165, url: `${aml}/actions/runs/51444666445` },
   { repo: "ChainProof", tests: 37, url: `${gh}/ChainProof/actions/runs/48926959047` },
   { repo: "Text-to-SQL", tests: 28, url: `${gh}/DeFi-Blockchain-Analytics/actions/runs/49076459649` },
   { repo: "CreditLens", tests: 17, url: `${gh}/CreditLens/actions/runs/48745018120` },
@@ -153,14 +153,15 @@ export const siteConfig = {
       highlights: [
         "Spark pipeline over 5.08M transactions with 34 behaviour and graph features",
         "Live Akka monitor at 2.8 µs a decision, with features identical to Spark's",
-        "Finds as much laundering as hand-written rules with 64–96% fewer analyst hours",
+        "Fixed a training-sample flaw behind false alarms: top-25 daily precision 9% → 93%, top-100 84.5%",
+        "Finds as much laundering as hand-written rules with 64–96% fewer analyst hours; every alert explained with exact TreeSHAP drivers",
         "SAR narratives from a free local LLM, kept only when every fact checks out: 79 of 80 pass on data never used for tuning",
         "Beats the published model on real Bitcoin data (Elliptic, F1 0.825 vs 0.788); a GNN baseline tested on 5 seeds",
       ],
       metrics: [
         { value: "150,535", label: "payments a second, live monitor", note: "1.83M payments in 12.1 s, file read included; 2.8 µs median, 4.2 µs p99", proof: proof.amlMonitor },
         { value: "84.5%", label: "precision, top 100 alerts a day", note: "HI-Small test days Sep 7–10, unseen in training", proof: proof.amlResults },
-        { value: "155", label: "tests in CI", proof: run("AML") },
+        { value: "165", label: "tests in CI", proof: run("AML") },
       ],
       tags: ["fintech", "ml"],
       image: "/projects/aml.jpg",
@@ -176,7 +177,7 @@ export const siteConfig = {
       description:
         "A trading bot whose every decision is recorded on Ethereum, so anyone can verify it without trusting me.",
       highlights: [
-        "Each decision hashed (keccak256), signed (ECDSA) and stored on Sepolia",
+        "Tamper-evident audit trail: 30 backtest decisions hashed (keccak256), signed (ECDSA) and stored on Sepolia",
         "The dashboard re-verifies all 30 records in your browser, step by step; a tamper test shows a 1¢ edit breaking the hash",
         "ERC-8004 agent, with a Validation Registry I wrote because the official deployments have none",
         "Foundry fuzz tests against forked Sepolia; browser and Python hash decisions identically",
