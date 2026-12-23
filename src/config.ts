@@ -43,9 +43,9 @@ export const tagLabels: Record<Tag, string> = {
 };
 
 const gh = "https://github.com/Zenish2001";
-// Pinned evidence: commits and green CI runs on main, checked 2026-12-12.
+// Pinned evidence: commits and green CI runs on main, checked 2026-12-17.
 const aml = `${gh}/aml-scheme-detection`;
-const amlAt = `${aml}/blob/9189c6a69af319659133f807c145b93d78e3180c`;
+const amlAt = `${aml}/blob/f6a271c670cf461a9ab51902366bffa5effcc5c3`;
 const medsignal = "https://github.com/snithinbabunaidu/MedSignal";
 const medsignalAt = `${medsignal}/blob/1ddbe39ae8e1f12215df0beb0cd1133b41e40b94`;
 export const proof = {
@@ -66,7 +66,7 @@ export const proof = {
 };
 // Green CI runs with their test totals, read from each run's log.
 export const testRuns = [
-  { repo: "AML", tests: 113, url: `${aml}/actions/runs/48956225178` },
+  { repo: "AML", tests: 155, url: `${aml}/actions/runs/49999855332` },
   { repo: "ChainProof", tests: 37, url: `${gh}/ChainProof/actions/runs/48926959047` },
   { repo: "Text-to-SQL", tests: 28, url: `${gh}/DeFi-Blockchain-Analytics/actions/runs/49076459649` },
   { repo: "CreditLens", tests: 17, url: `${gh}/CreditLens/actions/runs/48745018120` },
@@ -154,20 +154,20 @@ export const siteConfig = {
         "Spark pipeline over 5.08M transactions with 34 behaviour and graph features",
         "Live Akka monitor at 2.8 µs a decision, with features identical to Spark's",
         "Finds as much laundering as hand-written rules with 64–96% fewer analyst hours",
-        "Beats the published model on real Bitcoin data (Elliptic, F1 0.825 vs 0.788)",
-        "Four-view analyst console: live monitor, alert evidence, case networks and measured results",
+        "SAR narratives from a free local LLM, kept only when every fact checks out: 79 of 80 pass on data never used for tuning",
+        "Beats the published model on real Bitcoin data (Elliptic, F1 0.825 vs 0.788); a GNN baseline tested on 5 seeds",
       ],
       metrics: [
         { value: "150,535", label: "payments a second, live monitor", note: "1.83M payments in 12.1 s, file read included; 2.8 µs median, 4.2 µs p99", proof: proof.amlMonitor },
         { value: "84.5%", label: "precision, top 100 alerts a day", note: "HI-Small test days Sep 7–10, unseen in training", proof: proof.amlResults },
-        { value: "113", label: "tests in CI", proof: run("AML") },
+        { value: "155", label: "tests in CI", proof: run("AML") },
       ],
       tags: ["fintech", "ml"],
       image: "/projects/aml.jpg",
       imageCaption: "Live replay of all four test days at a fixed threshold: 284 alerts, 82.7% labelled laundering",
       code: `${gh}/aml-scheme-detection`,
       ci: ci("aml-scheme-detection"),
-      skills: ["Scala", "Apache Spark", "Akka Streams", "Akka HTTP", "ScalaTest"],
+      skills: ["Scala", "Apache Spark", "Akka Streams", "Akka HTTP", "ScalaTest", "PyTorch", "Ollama"],
     },
     {
       slug: "chainproof",
@@ -203,13 +203,13 @@ export const siteConfig = {
       description:
         "A medication safety monitor over FDA data. It flags adverse events a drug's label doesn't mention, tracks recalls and shows what changed since the last run.",
       highlights: [
-        "Built the drug-label pipeline: 11,503 FDA label versions (2.9 GB of XML) downloaded and parsed in Scala 3",
-        "Built a label reader that matches 73,911 reaction terms with a longest-match trie and negation rules",
+        "Built the drug-label pipeline: 11,503 FDA label versions (2.9 GB) downloaded and 11,483 parsed in Scala 3",
+        "Built a label reader on a 73,911-entry longest-match trie with negation rules: 2.84M reaction mentions found",
         "Built the http4s API, the first web pages, the recall feed and the change feed",
       ],
       metrics: [
-        { value: "100%", label: "of page requests under 1\u00a0s", note: "4,800 requests on the real database; p95 70 ms", proof: proof.medsignalLatency },
-        { value: "11,503", label: "FDA label versions parsed", note: "2.9 GB of SPL XML from DailyMed", proof: proof.medsignalLabels },
+        { value: "100%", label: "of page requests under 1\u00a0s", note: "4,800 requests on the full data, H2 in PostgreSQL mode; p95 70 ms", proof: proof.medsignalLatency },
+        { value: "11,503", label: "FDA label versions parsed", note: "2.9 GB of SPL label archives from DailyMed", proof: proof.medsignalLabels },
         { value: "159,788", label: "signals linked to evidence", note: "100% traceable to a label passage or the sections searched", proof: proof.medsignalTrace },
       ],
       tags: ["ml"],
@@ -232,7 +232,7 @@ export const siteConfig = {
       ],
       metrics: [
         { value: "147,000+", label: "transactions", note: "65 mainnet blocks", proof: proof.btcDataset },
-        { value: "9 of 12", label: "benchmark answers right", note: "Exact-match grading", proof: proof.btcAccuracy },
+        { value: "9 of 12", label: "benchmark answers right", note: "Exact-match grading, measured before self-repair was added", proof: proof.btcAccuracy },
         { value: "28", label: "tests in CI", proof: run("Text-to-SQL") },
       ],
       tags: ["blockchain", "ml", "live"],
